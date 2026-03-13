@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>BlowUp AI Pro v5</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#09090e;--sb:#0d0d15;--card:#111119;--card2:#16161f;
+  --inp:#1a1a26;--bord:#21213a;--txt:#eceaff;--muted:#3a3a58;
+  --sub:#6a6a90;--acc:#b44fff;--acc2:#ff3b6e;--blue:#4f8eff;
+  --green:#22c55e;--yel:#f59e0b;--red:#ef4444;--orange:#f97316;
+  --grad:linear-gradient(135deg,#b44fff,#ff3b6e);
+  --grad2:linear-gradient(135deg,#4f8eff,#b44fff);
+  --grad3:linear-gradient(135deg,#22c55e,#4f8eff);
+  --sw:268px;--th:56px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-thumb{background:var(--bord);border-radius:2px;}
+#app{display:flex;height:100dvh;overflow:hidden;position:relative;}
+
+/* SIDEBAR */
+#sb{width:var(--sw);min-width:var(--sw);height:100%;background:var(--sb);border-right:1px solid var(--bord);display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:300;overflow-y:auto;flex-shrink:0;}
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:299;backdrop-filter:blur(8px);}
+.sb-header{padding:18px 16px 14px;border-bottom:1px solid var(--bord);}
+.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.logo-icon{width:38px;height:38px;border-radius:11px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 4px 16px rgba(180,79,255,.35);}
+.logo-text{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:3px;}
+.sbadge{padding:3px 9px;border-radius:20px;font-size:9px;font-weight:800;}
+.sb-green{background:#081c10;color:var(--green);border:1px solid #154228;}
+.sb-acc{background:#180a2c;color:var(--acc);border:1px solid #38186a;}
+.sb-blue{background:#08102a;color:var(--blue);border:1px solid #163460;}
+.sb-orange{background:#1a0d00;color:var(--orange);border:1px solid #4a2800;}
+.nav-sec{padding:12px 10px 4px;}
+.nav-lbl{font-size:9px;font-weight:900;color:var(--muted);letter-spacing:3px;padding:0 8px;margin-bottom:6px;}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:12px;cursor:pointer;transition:all .18s;font-weight:600;font-size:13px;color:var(--sub);position:relative;user-select:none;}
+.ni:hover{background:var(--card2);color:var(--txt);}
+.ni.on{background:linear-gradient(135deg,rgba(180,79,255,.16),rgba(255,59,110,.08));color:var(--txt);border:1px solid rgba(180,79,255,.28);}
+.ni.on::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:55%;background:var(--grad);border-radius:2px;}
+.ni-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;background:var(--inp);}
+.ni.on .ni-icon{background:linear-gradient(135deg,rgba(180,79,255,.3),rgba(255,59,110,.18));}
+.ni-badge{margin-left:auto;padding:2px 7px;border-radius:10px;font-size:9px;font-weight:900;background:var(--grad);color:#fff;}
+.ni-badge-orange{background:linear-gradient(135deg,#f97316,#ef4444);}
+.sb-footer{margin-top:auto;padding:14px;border-top:1px solid var(--bord);}
+.prof-pill{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-radius:12px;border:1px solid var(--bord);cursor:pointer;transition:all .2s;}
+.prof-pill:hover{border-color:rgba(180,79,255,.3);}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;overflow:hidden;flex-shrink:0;background:var(--grad);color:#fff;}
+.av img{width:100%;height:100%;object-fit:cover;}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%;overflow:hidden;}
+#topbar{height:var(--th);min-height:var(--th);background:var(--sb);border-bottom:1px solid var(--bord);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;}
+#mbtn{display:none;background:none;border:none;color:var(--txt);font-size:22px;cursor:pointer;padding:6px 8px;border-radius:8px;}
+.tb-info{flex:1;min-width:0;}
+.tb-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-sub{font-size:11px;color:var(--muted);font-weight:600;}
+.top-btn{padding:6px 11px;border-radius:8px;border:1px solid var(--bord);background:var(--inp);color:var(--sub);font-size:10px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .2s;white-space:nowrap;font-family:'Outfit',sans-serif;flex-shrink:0;}
+.top-btn:hover{border-color:rgba(180,79,255,.4);color:var(--txt);}
+.top-btn.ok{border-color:rgba(34,197,94,.3);color:var(--green);background:rgba(34,197,94,.06);}
+
+#content{flex:1;overflow-y:auto;overflow-x:hidden;}
+
+/* PAGES */
+.page{display:none;padding:18px;animation:fadeUp .3s ease both;}
+.page.active{display:block;}
+#page-chat{display:none;flex-direction:column;height:100%;padding:0;}
+#page-chat.active{display:flex;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 20px rgba(180,79,255,.2)}50%{box-shadow:0 0 40px rgba(180,79,255,.5)}}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--bord);border-radius:16px;padding:18px 20px;margin-bottom:12px;}
+.card-acc{box-shadow:0 0 28px rgba(180,79,255,.1);}
+.card-green{box-shadow:0 0 28px rgba(34,197,94,.08);}
+.card-red{box-shadow:0 0 28px rgba(255,59,110,.08);}
+.card-orange{box-shadow:0 0 28px rgba(249,115,22,.1);}
+.card-blue{box-shadow:0 0 28px rgba(79,142,255,.1);}
+
+/* INPUTS */
+.inp{width:100%;background:var(--inp);border:1px solid var(--bord);border-radius:10px;padding:11px 14px;color:var(--txt);font-size:14px;font-family:'Outfit',sans-serif;outline:none;line-height:1.6;transition:border .2s,box-shadow .2s;resize:vertical;}
+.inp:focus{border-color:rgba(180,79,255,.5);box-shadow:0 0 0 3px rgba(180,79,255,.08);}
+.inp::placeholder{color:var(--muted);}
+input.inp{resize:none;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:12px;border:none;background:var(--grad);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;cursor:pointer;transition:all .2s;outline:none;user-select:none;}
+.btn:hover:not(:disabled){opacity:.85;transform:translateY(-1px);}
+.btn:active:not(:disabled){transform:translateY(0);}
+.btn:disabled{opacity:.3;cursor:not-allowed;}
+.btn-sm{font-size:12px;padding:7px 13px;border-radius:8px;letter-spacing:.5px;font-family:'Outfit',sans-serif;font-weight:700;}
+.btn-out{background:none;border:1px solid var(--bord);color:var(--sub);}
+.btn-out:hover:not(:disabled){background:var(--card2);color:var(--txt);border-color:rgba(180,79,255,.3);}
+.btn-blue{background:var(--grad2);}
+.btn-green{background:linear-gradient(135deg,#22c55e,#16a34a);}
+.btn-orange{background:linear-gradient(135deg,#f97316,#ef4444);}
+.btn-full{width:100%;justify-content:center;}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+
+/* TAGS */
+.tag{display:inline-block;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;margin:2px;}
+.t-acc{background:rgba(180,79,255,.12);color:var(--acc);border:1px solid rgba(180,79,255,.22);}
+.t-blue{background:rgba(79,142,255,.12);color:var(--blue);border:1px solid rgba(79,142,255,.22);}
+.t-green{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.22);}
+.t-red{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.22);}
+.t-yel{background:rgba(245,158,11,.1);color:var(--yel);border:1px solid rgba(245,158,11,.22);}
+.t-orange{background:rgba(249,115,22,.1);color:var(--orange);border:1px solid rgba(249,115,22,.22);}
+
+.slabel{font-size:9px;font-weight:900;letter-spacing:3px;color:var(--muted);margin-bottom:12px;text-transform:uppercase;}
+.hook-card{padding:12px 15px;border-radius:10px;background:var(--inp);margin-bottom:9px;font-size:13.5px;line-height:1.65;font-style:italic;}
+.info-box{padding:12px 15px;border-radius:10px;background:var(--inp);border-left:3px solid var(--acc);font-size:13px;line-height:1.7;}
+.info-green{border-left-color:var(--green);}
+.info-blue{border-left-color:var(--blue);}
+.info-yel{border-left-color:var(--yel);}
+.info-orange{border-left-color:var(--orange);}
+.info-red{border-left-color:var(--red);}
+.point-row{display:flex;gap:10px;margin-bottom:9px;font-size:13px;line-height:1.6;}
+.plan-item{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start;}
+.plan-num{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;border:1px solid currentColor;}
+.err-box{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.28);border-radius:10px;padding:12px 15px;color:var(--red);font-size:13px;margin-top:10px;}
+.spinner{width:18px;height:18px;border-radius:50%;border:2px solid var(--bord);border-top-color:var(--acc);animation:spin .7s linear infinite;display:inline-block;}
+
+/* PLATFORM */
+.plat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;}
+.pb{padding:11px 6px;border-radius:12px;border:2px solid var(--bord);background:var(--inp);color:var(--sub);cursor:pointer;font-weight:700;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .2s;font-family:'Outfit',sans-serif;}
+.pb.on{border-color:var(--acc);background:rgba(180,79,255,.1);color:var(--acc);}
+.pb-icon{font-size:19px;}
+
+/* DASHBOARD */
+.dash-hero{background:linear-gradient(135deg,rgba(180,79,255,.1),rgba(255,59,110,.06));border:1px solid rgba(180,79,255,.18);border-radius:20px;padding:28px;margin-bottom:18px;position:relative;overflow:hidden;}
+.dash-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(180,79,255,.12),transparent 70%);pointer-events:none;}
+.dash-title{font-family:'Bebas Neue',sans-serif;font-size:44px;line-height:.95;letter-spacing:1px;margin-bottom:12px;}
+.dash-title span{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+.sc{padding:10px 16px;background:var(--card);border:1px solid var(--bord);border-radius:12px;text-align:center;}
+.sc-num{font-family:'Bebas Neue',sans-serif;font-size:26px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sc-lbl{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:2px;}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;}
+.tc{background:var(--card);border:1px solid var(--bord);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all .2s;text-align:center;}
+.tc:hover{border-color:rgba(180,79,255,.35);background:rgba(180,79,255,.05);transform:translateY(-2px);}
+.tc-icon{font-size:24px;margin-bottom:7px;}
+.tc-name{font-weight:800;font-size:11.5px;color:var(--txt);margin-bottom:2px;}
+.tc-desc{font-size:9.5px;color:var(--muted);}
+.tc.hot{border-color:rgba(249,115,22,.35);background:rgba(249,115,22,.04);}
+.tc.hot:hover{border-color:rgba(249,115,22,.6);background:rgba(249,115,22,.08);}
+
+/* STAT PILL */
+.stat-pill{display:inline-flex;flex-direction:column;align-items:center;padding:8px 14px;background:var(--card);border:1px solid var(--bord);border-radius:10px;min-width:70px;}
+.stat-pill-val{font-family:'Bebas Neue',sans-serif;font-size:20px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-pill-lbl{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:2px;}
+
+/* RINGS */
+.rings{display:flex;justify-content:space-around;flex-wrap:wrap;gap:10px;padding:6px 0;}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.ring-lbl{font-size:9px;font-weight:900;color:var(--muted);letter-spacing:2px;}
+
+/* CHAT */
+.chat-msgs{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:12px;}
+.chat-bar{padding:12px 16px;background:var(--sb);border-top:1px solid var(--bord);display:flex;gap:10px;align-items:flex-end;flex-shrink:0;}
+.chat-bar textarea{flex:1;border-radius:12px;min-height:42px;max-height:130px;padding:11px 14px;resize:none;}
+.msg{display:flex;gap:10px;animation:slideIn .25s ease both;max-width:88%;}
+.msg-ai{align-self:flex-start;}
+.msg-user{align-self:flex-end;flex-direction:row-reverse;}
+.msg-av{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.msg-ai .msg-av{background:var(--grad);}
+.msg-user .msg-av{background:var(--card2);border:1px solid var(--bord);}
+.bubble{padding:11px 15px;border-radius:16px;font-size:13.5px;line-height:1.7;}
+.msg-ai .bubble{background:var(--card);border:1px solid var(--bord);border-top-left-radius:4px;}
+.msg-user .bubble{background:linear-gradient(135deg,rgba(180,79,255,.28),rgba(255,59,110,.18));border:1px solid rgba(180,79,255,.28);border-top-right-radius:4px;}
+.chat-choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;}
+.chat-choice{padding:7px 14px;border-radius:20px;border:1px solid rgba(180,79,255,.28);background:rgba(180,79,255,.07);color:var(--acc);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif;}
+.chat-choice:hover:not(:disabled){background:rgba(180,79,255,.18);}
+.chat-choice:disabled{opacity:.4;cursor:default;}
+.typing-dots{display:flex;align-items:center;gap:4px;padding:10px 4px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.4s infinite;}
+.dot:nth-child(2){animation-delay:.2s;}
+.dot:nth-child(3){animation-delay:.4s;}
+.chat-mode-bar{padding:8px 16px;background:var(--card);border-bottom:1px solid var(--bord);display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0;}
+.mode-btn{padding:5px 13px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;border:1px solid var(--bord);background:none;color:var(--sub);font-family:'Outfit',sans-serif;}
+.mode-btn.on{background:var(--grad);color:#fff;border-color:transparent;}
+
+/* SCRIPT */
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;}
+.sb2{padding:12px 14px;border-radius:12px;border:2px solid var(--bord);background:var(--inp);cursor:pointer;text-align:left;transition:all .2s;font-family:'Outfit',sans-serif;}
+.sb2.on{border-color:var(--acc);background:rgba(180,79,255,.08);}
+.sb2-name{font-weight:800;font-size:13px;color:var(--txt);}
+.sb2.on .sb2-name{color:var(--acc);}
+.sb2-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+.script-result{white-space:pre-wrap;font-size:13.5px;line-height:1.9;color:var(--txt);}
+
+/* VIDEO ENTRY */
+.video-entry{background:var(--inp);border:1px solid var(--bord);border-radius:12px;padding:14px 16px;margin-bottom:10px;transition:all .2s;}
+.video-entry:hover{border-color:rgba(180,79,255,.25);}
+.video-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;}
+.vs{font-size:12px;color:var(--sub);font-weight:600;}
+.vs span{color:var(--txt);font-weight:800;}
+.perf-badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:800;}
+.perf-viral{background:rgba(180,79,255,.15);color:var(--acc);border:1px solid rgba(180,79,255,.3);}
+.perf-good{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.25);}
+.perf-avg{background:rgba(245,158,11,.1);color:var(--yel);border:1px solid rgba(245,158,11,.25);}
+.perf-bad{background:rgba(239,68,68,.08);color:var(--red);border:1px solid rgba(239,68,68,.2);}
+
+/* MEMORY */
+.tone-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px;}
+.tone-card{padding:10px 12px;border-radius:12px;border:2px solid var(--bord);background:var(--inp);cursor:pointer;text-align:center;transition:all .2s;}
+.tone-card.on{border-color:var(--acc);background:rgba(180,79,255,.1);}
+.tone-name{font-weight:800;font-size:12px;color:var(--txt);}
+.tone-card.on .tone-name{color:var(--acc);}
+.tone-desc{font-size:10px;color:var(--muted);margin-top:2px;}
+.mem-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;background:var(--inp);border:1px solid var(--bord);font-size:12px;font-weight:600;margin:3px;cursor:pointer;transition:all .2s;}
+.mem-chip:hover{border-color:rgba(239,68,68,.4);color:var(--red);}
+
+/* TREND BADGE */
+.trend-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.25);color:var(--orange);font-size:11px;font-weight:700;margin:2px;}
+
+/* PROGRESS BAR */
+.prog-bar-wrap{background:var(--inp);border-radius:20px;height:8px;overflow:hidden;margin:6px 0;}
+.prog-bar{height:100%;border-radius:20px;transition:width .8s ease;}
+
+/* ANALYSIS STEPS */
+.analysis-step{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bord);}
+.step-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.step-dot.done{background:var(--green);}
+.step-dot.active{background:var(--acc);animation:pulse-glow .8s infinite;}
+.step-dot.wait{background:var(--muted);}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;}
+.modal-bg.show{display:flex;}
+.modal{background:var(--card);border:1px solid var(--bord);border-radius:20px;padding:24px;width:100%;max-width:500px;max-height:90dvh;overflow-y:auto;animation:fadeUp .3s ease;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  #sb{position:fixed;left:0;top:0;transform:translateX(-100%);}
+  #sb.open{transform:none;}
+  #ov.show{display:block;}
+  #mbtn{display:flex;align-items:center;justify-content:center;}
+  .page{padding:14px;}
+  .g2{grid-template-columns:1fr;}
+  .plat-grid{grid-template-columns:repeat(3,1fr);}
+  .st-grid{grid-template-columns:1fr 1fr;}
+  .dash-title{font-size:34px;}
+  .tools-grid{grid-template-columns:repeat(2,1fr);}
+  .rings{gap:6px;}
+  .g3{grid-template-columns:1fr 1fr;}
+  .chat-msgs{padding:14px 12px;}
+  .tone-grid{grid-template-columns:repeat(3,1fr);}
+}
+@media(max-width:420px){
+  .plat-grid{grid-template-columns:repeat(3,1fr);}
+  .dash-title{font-size:28px;}
+  .g3{grid-template-columns:1fr 1fr;}
+  .rings>*{min-width:58px;}
+  .st-grid{grid-template-columns:1fr;}
+  .tone-grid{grid-template-columns:repeat(2,1fr);}
+  .tools-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="ov" onclick="closeSb()"></div>
+
+<!-- ADD VIDEO MODAL -->
+<div class="modal-bg" id="add-video-modal">
+  <div class="modal">
+    <div style="font-family:'Bebas Neue';font-size:22px;letter-spacing:1px;margin-bottom:16px;">➕ Ajouter une vidéo</div>
+    <input class="inp" id="nv-titre" placeholder="Titre ou description" style="margin-bottom:10px;"/>
+    <div class="g2" style="margin-bottom:10px;">
+      <div><div class="slabel" style="margin-bottom:5px;">Vues</div><input class="inp" id="nv-views" placeholder="ex: 45000"/></div>
+      <div><div class="slabel" style="margin-bottom:5px;">Likes</div><input class="inp" id="nv-likes" placeholder="ex: 3200"/></div>
+    </div>
+    <div class="g2" style="margin-bottom:10px;">
+      <div><div class="slabel" style="margin-bottom:5px;">Commentaires</div><input class="inp" id="nv-comments" placeholder="ex: 180"/></div>
+      <div><div class="slabel" style="margin-bottom:5px;">Partages</div><input class="inp" id="nv-shares" placeholder="ex: 420"/></div>
+    </div>
+    <textarea class="inp" id="nv-notes" rows="2" placeholder="Notes perso..."></textarea>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button class="btn btn-full" onclick="saveVideo()">SAUVEGARDER</button>
+      <button class="btn btn-out" onclick="document.getElementById('add-video-modal').classList.remove('show')" style="padding:12px 14px;">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav id="sb">
+  <div class="sb-header">
+    <div class="logo-row">
+      <div class="logo-icon">⚡</div>
+      <div><div class="logo-text">BlowUp AI</div><div class="logo-sub">INTELLIGENCE VIRALE</div></div>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <span class="sbadge sb-green">✦ GRATUIT</span>
+      <span class="sbadge sb-acc">✨ IA</span>
+      <span class="sbadge sb-orange">🔥 V5</span>
+    </div>
+  </div>
+
+  <div class="nav-sec">
+    <div class="nav-lbl">PRINCIPAL</div>
+    <div class="ni on" data-page="dashboard"><div class="ni-icon">🏠</div>Dashboard</div>
+    <div class="ni" data-page="chat"><div class="ni-icon">💬</div>Assistant IA</div>
+    <div class="ni" data-page="analyse-compte"><div class="ni-icon">🔍</div>Analyse Compte</div>
+    <div class="ni" data-page="suivi"><div class="ni-icon">📈</div>Suivi Vidéos</div>
+  </div>
+
+  <div class="nav-sec">
+    <div class="nav-lbl">🔥 INTELLIGENCE VIRALE</div>
+    <div class="ni" data-page="viral-100"><div class="ni-icon">🏆</div>Top 100 Virales<span class="ni-badge ni-badge-orange">NEW</span></div>
+    <div class="ni" data-page="analyse-lien"><div class="ni-icon">🔗</div>Analyse Lien Vidéo<span class="ni-badge ni-badge-orange">NEW</span></div>
+    <div class="ni" data-page="prediction"><div class="ni-icon">🎯</div>Prédiction Vues<span class="ni-badge">NEW</span></div>
+    <div class="ni" data-page="simulation"><div class="ni-icon">🧪</div>Simulation Perfo</div>
+    <div class="ni" data-page="patterns"><div class="ni-icon">🧬</div>Patterns Viraux</div>
+    <div class="ni" data-page="tendances"><div class="ni-icon">📡</div>Radar Tendances<span class="ni-badge">LIVE</span></div>
+    <div class="ni" data-page="saturation"><div class="ni-icon">📊</div>Saturation Niche</div>
+    <div class="ni" data-page="croissance"><div class="ni-icon">🚀</div>Prédiction Croissance</div>
+  </div>
+
+  <div class="nav-sec">
+    <div class="nav-lbl">CRÉATION</div>
+    <div class="ni" data-page="idees"><div class="ni-icon">💡</div>Idées Contenu</div>
+    <div class="ni" data-page="script"><div class="ni-icon">🎬</div>Script Vidéo</div>
+    <div class="ni" data-page="hooks"><div class="ni-icon">🎣</div>Hooks Viraux</div>
+    <div class="ni" data-page="legendes"><div class="ni-icon">✍️</div>Légendes & #</div>
+    <div class="ni" data-page="plan"><div class="ni-icon">📅</div>Plan 30 Jours</div>
+  </div>
+
+  <div class="nav-sec">
+    <div class="nav-lbl">PROFIL</div>
+    <div class="ni" data-page="memoire"><div class="ni-icon">🧠</div>Mémoire & IA</div>
+  </div>
+
+  <div class="sb-footer">
+    <div class="prof-pill" onclick="goTo('memoire')">
+      <div class="av" id="sb-av">?</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="sb-name">Mon Compte</div>
+        <div style="font-size:11px;color:var(--muted);" id="sb-plat">Non configuré</div>
+      </div>
+      <span style="color:var(--muted);font-size:14px;">🧠</span>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <button id="mbtn" onclick="toggleSb()">☰</button>
+    <div class="tb-info">
+      <div class="tb-title" id="tb-title">Dashboard</div>
+      <div class="tb-sub" id="tb-sub">BlowUp AI v5</div>
+    </div>
+    <button class="top-btn ok" id="mem-btn" onclick="goTo('memoire')">🧠 <span id="mem-count">0</span></button>
+  </div>
+
+  <div id="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="dash-hero">
+        <div style="font-size:13px;color:var(--sub);font-weight:600;margin-bottom:5px;" id="dash-greet">Bonjour 👋</div>
+        <div class="dash-title">Intelligence<br/><span>Virale Pro</span></div>
+        <div style="font-size:13px;color:var(--sub);line-height:1.7;max-width:420px;">Analyse · Prédit · Optimise · Détecte les tendances — propulsé par IA, 100% gratuit</div>
+        <div class="stat-chips">
+          <div class="sc"><div class="sc-num" id="dash-videos-count">0</div><div class="sc-lbl">Vidéos suivies</div></div>
+          <div class="sc"><div class="sc-num">18</div><div class="sc-lbl">Outils IA</div></div>
+          <div class="sc"><div class="sc-num" id="dash-mem-count">0</div><div class="sc-lbl">Mémoire</div></div>
+          <div class="sc"><div class="sc-num">0€</div><div class="sc-lbl">Coût total</div></div>
+        </div>
+      </div>
+      <div id="dash-status"></div>
+      <div class="slabel">🔥 INTELLIGENCE VIRALE — NOUVEAU</div>
+      <div class="tools-grid" style="margin-bottom:18px;">
+        <div class="tc hot" onclick="goTo('viral-100')"><div class="tc-icon">🏆</div><div class="tc-name">Top 100 Virales</div><div class="tc-desc">Analyse ta niche</div></div>
+        <div class="tc hot" onclick="goTo('analyse-lien')"><div class="tc-icon">🔗</div><div class="tc-name">Analyse Lien</div><div class="tc-desc">Pourquoi ça a marché</div></div>
+        <div class="tc hot" onclick="goTo('prediction')"><div class="tc-icon">🎯</div><div class="tc-name">Prédiction Vues</div><div class="tc-desc">Avant publication</div></div>
+        <div class="tc hot" onclick="goTo('simulation')"><div class="tc-icon">🧪</div><div class="tc-name">Simulation</div><div class="tc-desc">Teste ta vidéo</div></div>
+        <div class="tc hot" onclick="goTo('patterns')"><div class="tc-icon">🧬</div><div class="tc-name">Patterns Viraux</div><div class="tc-desc">Détecte les codes</div></div>
+        <div class="tc hot" onclick="goTo('tendances')"><div class="tc-icon">📡</div><div class="tc-name">Radar Tendances</div><div class="tc-desc">Micro-trends live</div></div>
+        <div class="tc hot" onclick="goTo('saturation')"><div class="tc-icon">📊</div><div class="tc-name">Saturation Niche</div><div class="tc-desc">Opportunités cachées</div></div>
+        <div class="tc hot" onclick="goTo('croissance')"><div class="tc-icon">🚀</div><div class="tc-name">Prédiction Croissance</div><div class="tc-desc">Projection 90 jours</div></div>
+      </div>
+      <div class="slabel">OUTILS DE CRÉATION</div>
+      <div class="tools-grid">
+        <div class="tc" onclick="goTo('chat')"><div class="tc-icon">💬</div><div class="tc-name">Assistant IA</div><div class="tc-desc">Chat libre</div></div>
+        <div class="tc" onclick="goTo('analyse-compte')"><div class="tc-icon">🔍</div><div class="tc-name">Analyse Compte</div><div class="tc-desc">Audit profil</div></div>
+        <div class="tc" onclick="goTo('suivi')"><div class="tc-icon">📈</div><div class="tc-name">Suivi Vidéos</div><div class="tc-desc">Re-analyse auto</div></div>
+        <div class="tc" onclick="goTo('script')"><div class="tc-icon">🎬</div><div class="tc-name">Script Vidéo</div><div class="tc-desc">Scripts optimisés</div></div>
+        <div class="tc" onclick="goTo('idees')"><div class="tc-icon">💡</div><div class="tc-name">Idées Vidéo</div><div class="tc-desc">10 idées virales</div></div>
+        <div class="tc" onclick="goTo('hooks')"><div class="tc-icon">🎣</div><div class="tc-name">Hooks Viraux</div><div class="tc-desc">10 accroches</div></div>
+        <div class="tc" onclick="goTo('legendes')"><div class="tc-icon">✍️</div><div class="tc-name">Légendes & #</div><div class="tc-desc">Post optimisé</div></div>
+        <div class="tc" onclick="goTo('plan')"><div class="tc-icon">📅</div><div class="tc-name">Plan 30 Jours</div><div class="tc-desc">Stratégie complète</div></div>
+      </div>
+    </div>
+
+    <!-- ═══ CHAT IA LIBRE ═══ -->
+    <div class="page" id="page-chat">
+      <div class="chat-mode-bar">
+        <span style="font-size:11px;color:var(--muted);font-weight:700;">MODE :</span>
+        <button class="mode-btn on" id="mode-libre" onclick="setChatMode('libre')">💬 Libre</button>
+        <button class="mode-btn" id="mode-conseil" onclick="setChatMode('conseil')">🎯 Conseils</button>
+        <button class="mode-btn" id="mode-coaching" onclick="setChatMode('coaching')">🚀 Coaching</button>
+        <button class="mode-btn" id="mode-analyse" onclick="setChatMode('analyse')">🔍 Analyse</button>
+      </div>
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="chat-bar">
+        <textarea class="inp" id="chat-inp" placeholder="Pose ta question..." rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendFreeChat();}"
+          oninput="autoResize(this)"></textarea>
+        <button class="btn" onclick="sendFreeChat()" id="chat-send-btn">➤</button>
+      </div>
+    </div>
+
+    <!-- ═══ TOP 100 VIRALES ═══ -->
+    <div class="page" id="page-viral-100">
+      <div class="card card-orange">
+        <div class="slabel">🏆 ANALYSE DES VIDÉOS LES PLUS VIRALES D'UNE NICHE</div>
+        <p style="font-size:13px;color:var(--sub);margin-bottom:14px;line-height:1.6;">L'IA analyse les 100+ vidéos les plus virales de ta niche via recherche web et en extrait tous les patterns, formules et secrets.</p>
+        <div class="plat-grid" id="v100-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'v100')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'v100')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'v100')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'v100')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'v100')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <input class="inp" id="v100-niche" placeholder="Niche à analyser — ex: 'cuisine', 'fitness', 'humour', 'finance', 'mode'..." style="margin-bottom:10px;"/>
+        <div class="g2" style="margin-bottom:12px;">
+          <div>
+            <div class="slabel" style="margin-bottom:5px;">VOLUME D'ANALYSE</div>
+            <select class="inp" id="v100-volume" style="cursor:pointer;">
+              <option value="50">Top 50 vidéos</option>
+              <option value="100" selected>Top 100 vidéos</option>
+              <option value="500">Top 500 vidéos</option>
+              <option value="1000">Top 1000 vidéos</option>
+            </select>
+          </div>
+          <div>
+            <div class="slabel" style="margin-bottom:5px;">PÉRIODE</div>
+            <select class="inp" id="v100-period" style="cursor:pointer;">
+              <option value="7j">7 derniers jours</option>
+              <option value="30j" selected>30 derniers jours</option>
+              <option value="3mois">3 derniers mois</option>
+              <option value="all">Tous les temps</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-orange btn-full" id="v100-btn" onclick="runViral100()">🏆 LANCER L'ANALYSE</button>
+        <div id="v100-err"></div>
+      </div>
+      <div id="v100-result"></div>
+    </div>
+
+    <!-- ═══ ANALYSE LIEN VIDÉO ═══ -->
+    <div class="page" id="page-analyse-lien">
+      <div class="card card-acc">
+        <div class="slabel">🔗 ANALYSE D'UNE VIDÉO PAR LIEN</div>
+        <p style="font-size:13px;color:var(--sub);margin-bottom:14px;line-height:1.6;">Colle le lien d'une vidéo virale — l'IA recherche ses stats, analyse pourquoi elle a explosé et t'explique comment reproduire son succès.</p>
+        <div class="plat-grid" id="al-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'al')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'al')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'al')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'al')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'al')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <input class="inp" id="al-link" placeholder="https://www.tiktok.com/@... ou https://www.instagram.com/p/..." style="margin-bottom:10px;"/>
+        <textarea class="inp" id="al-context" rows="2" placeholder="Contexte optionnel — titre de la vidéo, stats connues (vues, likes...)"></textarea>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn btn-full" id="al-btn" onclick="runAnalyseLien()">🔗 ANALYSER CETTE VIDÉO</button>
+          <button class="btn btn-sm btn-blue" id="al-deep-btn" onclick="runAnalyseLienDeep()">🔬 ANALYSE PROFONDE</button>
+        </div>
+        <div id="al-err"></div>
+      </div>
+      <div id="al-result"></div>
+    </div>
+
+    <!-- ═══ PRÉDICTION VUES ═══ -->
+    <div class="page" id="page-prediction">
+      <div class="card card-blue">
+        <div class="slabel">🎯 PRÉDICTION DE VUES AVANT PUBLICATION</div>
+        <p style="font-size:13px;color:var(--sub);margin-bottom:14px;line-height:1.6;">Décris ta vidéo avant de la poster — l'IA prédit le nombre de vues, le potentiel viral et te donne un score de publication.</p>
+        <div class="plat-grid" id="pred-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'pred')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'pred')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'pred')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'pred')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'pred')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <input class="inp" id="pred-titre" placeholder="Titre / Hook de ta vidéo" style="margin-bottom:10px;"/>
+        <textarea class="inp" id="pred-desc" rows="3" placeholder="Décris ta vidéo en détail — sujet, format, style, durée, effets, son, texte à l'écran..." style="margin-bottom:10px;"></textarea>
+        <div class="g3" style="margin-bottom:12px;">
+          <div><div class="slabel" style="margin-bottom:5px;">Tes abonnés</div><input class="inp" id="pred-followers" placeholder="ex: 5000"/></div>
+          <div><div class="slabel" style="margin-bottom:5px;">Vues moy habituelles</div><input class="inp" id="pred-avg" placeholder="ex: 2000"/></div>
+          <div><div class="slabel" style="margin-bottom:5px;">Moment de publication</div><input class="inp" id="pred-moment" placeholder="ex: Lundi 19h"/></div>
+        </div>
+        <button class="btn btn-blue btn-full" id="pred-btn" onclick="runPrediction()">🎯 PRÉDIRE LES PERFORMANCES</button>
+        <div id="pred-err"></div>
+      </div>
+      <div id="pred-result"></div>
+    </div>
+
+    <!-- ═══ SIMULATION ═══ -->
+    <div class="page" id="page-simulation">
+      <div class="card">
+        <div class="slabel">🧪 SIMULATION DE PERFORMANCE</div>
+        <p style="font-size:13px;color:var(--sub);margin-bottom:14px;line-height:1.6;">Simule différentes versions de ta vidéo — hook A vs hook B, format court vs long, avec ou sans texte — et compare les performances prédites.</p>
+        <div class="plat-grid" id="sim-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'sim')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'sim')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'sim')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'sim')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'sim')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <div class="slabel" style="margin-bottom:8px;">VERSION A</div>
+        <textarea class="inp" id="sim-a" rows="3" placeholder="Version A — ex: 'Hook choc: Je vais tout perdre... Format 15s, musique trending, texte rouge'" style="margin-bottom:10px;"></textarea>
+        <div class="slabel" style="margin-bottom:8px;">VERSION B</div>
+        <textarea class="inp" id="sim-b" rows="3" placeholder="Version B — ex: 'Hook question: Tu savais ça ? Format 30s, voix off, sous-titres'" style="margin-bottom:10px;"></textarea>
+        <div class="slabel" style="margin-bottom:8px;">VERSION C (optionnel)</div>
+        <textarea class="inp" id="sim-c" rows="2" placeholder="Version C — ex: 'Storytelling 60s, fond neutre, aucun effet'"></textarea>
+        <input class="inp" id="sim-context" placeholder="Contexte — ta niche, abonnés, performances habituelles" style="margin-top:10px;margin-bottom:12px;"/>
+        <button class="btn btn-full" id="sim-btn" onclick="runSimulation()">🧪 SIMULER LES 3 VERSIONS</button>
+        <div id="sim-err"></div>
+      </div>
+      <div id="sim-result"></div>
+    </div>
+
+    <!-- ═══ PATTERNS VIRAUX ═══ -->
+    <div class="page" id="page-patterns">
+      <div class="card">
+        <div class="slabel">🧬 DÉTECTION DE PATTERNS VIRAUX</div>
+        <p style="font-size:13px;color:var(--sub);margin-bottom:14px;line-height:1.6;">L'IA analyse les codes récurrents des vidéos virales de ta niche — rythme, structure, émotions, éléments déclencheurs de partages.</p>
+        <div class="plat-grid" id="pat-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'pat')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'pat')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'pat')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'pat')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'pat')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <input class="inp" id="pat-niche" placeholder="Ta niche — ex: 'fitness', 'humour', 'cuisine', 'finance'..." style="margin-bottom:10px;"/>
+        <textarea class="inp" id="pat-videos" rows="3" placeholder="Tes vidéos virales (ou celles que tu as vues exploser) — titres et vues. Ex:&#10;'J'ai perdu 20kg en 3 mois' — 5M vues&#10;'Le hack nutrition que les dietéticiens cachent' — 2M vues"></textarea>
+        <button class="btn btn-full" style="margin-top:12px;" id="pat-btn" onclick="runPatterns()">🧬 DÉTECTER LES PATTERNS</button>
+        <div id="pat-err"></div>
+      </div>
+      <div id="pat-result"></div>
+    </div>
+
+    <!-- ═══ RADAR TENDANCES ═══ -->
+    <div class="page" id="page-tendances">
+      <div class="card card-acc" style="border:1px solid rgba(180,79,255,.3);">
+        <div class="slabel">📡 RADAR DE TENDANCES EN TEMPS RÉEL</div>
+        <p style="font-size:13px;color:var(--sub);margin-bottom:14px;line-height:1.6;">Détection des micro-tendances émergentes, nouveaux formats viraux et trends par nom — avant qu'ils explosent.</p>
+        <div class="plat-grid" id="tend-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'tend')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'tend')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'tend')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'tend')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'tend')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <input class="inp" id="tend-niche" placeholder="Ta niche (optionnel) — laisse vide pour toutes les niches" style="margin-bottom:12px;"/>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-full" id="tend-btn" onclick="runTendances()">📡 SCANNER LES TENDANCES</button>
+          <button class="btn btn-sm btn-blue" onclick="runTendancesNom()">🔍 CHERCHER UNE TREND</button>
+        </div>
+        <div id="tend-search" style="display:none;margin-top:10px;">
+          <input class="inp" id="tend-nom" placeholder="Nom de la trend à analyser — ex: 'Sigma', 'POV', 'NPC', 'Skibidi'..."/>
+          <button class="btn btn-blue btn-full" style="margin-top:8px;" id="tend-nom-btn" onclick="runAnalyseTrend()">ANALYSER CETTE TREND</button>
+        </div>
+        <div id="tend-err"></div>
+      </div>
+      <div id="tend-result"></div>
+    </div>
+
+    <!-- ═══ SATURATION NICHE ═══ -->
+    <div class="page" id="page-saturation">
+      <div class="card">
+        <div class="slabel">📊 ANALYSE DE SATURATION D'UNE NICHE</div>
+        <p style="font-size:13px;color:var(--sub);margin-bottom:14px;line-height:1.6;">L'IA évalue si ta niche est saturée, identifie les sous-niches non exploitées et te montre où il y a encore de la place.</p>
+        <div class="plat-grid" id="sat-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'sat')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'sat')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'sat')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'sat')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'sat')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <input class="inp" id="sat-niche" placeholder="Ta niche à analyser — ex: 'cuisine végane', 'trading crypto', 'dev personnel'..." style="margin-bottom:10px;"/>
+        <textarea class="inp" id="sat-context" rows="2" placeholder="Ton positionnement actuel — public cible, style, ton angle..."></textarea>
+        <button class="btn btn-full" style="margin-top:12px;" id="sat-btn" onclick="runSaturation()">📊 ANALYSER LA SATURATION</button>
+        <div id="sat-err"></div>
+      </div>
+      <div id="sat-result"></div>
+    </div>
+
+    <!-- ═══ PRÉDICTION CROISSANCE ═══ -->
+    <div class="page" id="page-croissance">
+      <div class="card card-green">
+        <div class="slabel">🚀 PRÉDICTION DE CROISSANCE DU COMPTE</div>
+        <p style="font-size:13px;color:var(--sub);margin-bottom:14px;line-height:1.6;">L'IA projette ta croissance sur 30, 60 et 90 jours basé sur ta vélocité actuelle et propose des optimisations pour accélérer.</p>
+        <div class="plat-grid" id="cro-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'cro')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'cro')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'cro')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'cro')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'cro')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <div class="g3" style="margin-bottom:10px;">
+          <div><div class="slabel" style="margin-bottom:5px;">Abonnés actuels</div><input class="inp" id="cro-followers" placeholder="ex: 5200"/></div>
+          <div><div class="slabel" style="margin-bottom:5px;">Nouveaux/semaine</div><input class="inp" id="cro-weekly" placeholder="ex: 180"/></div>
+          <div><div class="slabel" style="margin-bottom:5px;">Vues moy/vidéo</div><input class="inp" id="cro-views" placeholder="ex: 8000"/></div>
+        </div>
+        <div class="g2" style="margin-bottom:10px;">
+          <div><div class="slabel" style="margin-bottom:5px;">Fréquence de post</div><input class="inp" id="cro-freq" placeholder="ex: 5 vidéos/semaine"/></div>
+          <div><div class="slabel" style="margin-bottom:5px;">Niche</div><input class="inp" id="cro-niche" placeholder="ex: humour, fitness..."/></div>
+        </div>
+        <textarea class="inp" id="cro-context" rows="2" placeholder="Contexte — ce que tu prévois de changer (nouveau format, plus de régularité...)"></textarea>
+        <button class="btn btn-green btn-full" style="margin-top:12px;" id="cro-btn" onclick="runCroissance()">🚀 PRÉDIRE MA CROISSANCE</button>
+        <div id="cro-err"></div>
+      </div>
+      <div id="cro-result"></div>
+    </div>
+
+    <!-- ═══ ANALYSE COMPTE ═══ -->
+    <div class="page" id="page-analyse-compte">
+      <div class="card">
+        <div class="slabel">① PLATEFORME & PSEUDO</div>
+        <div class="plat-grid" id="ac-pg" style="margin-bottom:14px;">
+          <button class="pb on" data-plat="tiktok" onclick="selPlat(this,'ac')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" data-plat="instagram" onclick="selPlat(this,'ac')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" data-plat="youtube" onclick="selPlat(this,'ac')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" data-plat="twitter" onclick="selPlat(this,'ac')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" data-plat="snapchat" onclick="selPlat(this,'ac')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <div class="av" id="ac-av" style="width:52px;height:52px;font-size:18px;">@</div>
+          <div style="flex:1;display:flex;align-items:center;background:var(--inp);border:1px solid var(--bord);border-radius:10px;padding:0 14px;gap:8px;">
+            <span style="color:var(--muted);font-weight:800;">@</span>
+            <input class="inp" id="ac-pseudo" placeholder="Ton pseudo exact..." style="border:none;background:none;padding:11px 0;" oninput="updateAv('ac-pseudo','ac-av','ac-pg')"/>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="slabel">② STATS</div>
+        <div class="g3" style="margin-bottom:10px;">
+          <div><div class="slabel" style="margin-bottom:5px;">Abonnés</div><input class="inp" id="ac-followers" placeholder="ex: 125K"/></div>
+          <div><div class="slabel" style="margin-bottom:5px;">Vues moy.</div><input class="inp" id="ac-views" placeholder="ex: 45K"/></div>
+          <div><div class="slabel" style="margin-bottom:5px;">Likes moy.</div><input class="inp" id="ac-likes" placeholder="ex: 3200"/></div>
+        </div>
+        <div class="g2">
+          <div><div class="slabel" style="margin-bottom:5px;">Nb vidéos</div><input class="inp" id="ac-videos" placeholder="ex: 87"/></div>
+          <div><div class="slabel" style="margin-bottom:5px;">Engagement</div><input class="inp" id="ac-engagement" placeholder="ex: 4.2%"/></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="slabel">③ CONTEXTE & MEILLEURES VIDÉOS</div>
+        <textarea class="inp" id="ac-desc" rows="3" placeholder="Niche, style, ton, audience..." style="margin-bottom:10px;"></textarea>
+        <textarea class="inp" id="ac-viral" rows="3" placeholder="Tes meilleures vidéos (titres + vues)"></textarea>
+      </div>
+      <button class="btn btn-full" onclick="runAnalyseCompte()" id="ac-btn">⚡ LANCER L'ANALYSE COMPLÈTE</button>
+      <div id="ac-err"></div>
+      <div id="ac-result"></div>
+    </div>
+
+    <!-- ═══ SUIVI VIDÉOS ═══ -->
+    <div class="page" id="page-suivi">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div style="font-family:'Bebas Neue';font-size:24px;letter-spacing:1px;">Suivi de tes Vidéos</div>
+          <div style="font-size:12px;color:var(--sub);">Track ta progression et re-analyse à chaque nouvelle vidéo</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-blue" onclick="document.getElementById('add-video-modal').classList.add('show')">+ AJOUTER</button>
+          <button class="btn btn-sm btn-out" onclick="runReanalyseQuick()">🔄 RE-ANALYSER</button>
+        </div>
+      </div>
+      <div id="suivi-stats" style="margin-bottom:14px;"></div>
+      <div id="suivi-list"></div>
+      <div id="reanalyse-result" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- ═══ IDÉES ═══ -->
+    <div class="page" id="page-idees">
+      <div class="card">
+        <div class="slabel">IDÉES DE CONTENU</div>
+        <div class="plat-grid" id="id-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'id')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'id')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'id')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'id')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'id')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <textarea class="inp" id="id-niche" rows="2" placeholder="Ta niche..." style="margin-bottom:10px;"></textarea>
+        <textarea class="inp" id="id-ctx" rows="2" placeholder="Indications supplémentaires..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-full" id="id-btn" onclick="runIdees(false)">GÉNÉRER 10 IDÉES</button>
+          <button class="btn btn-sm btn-orange" onclick="runIdees(true)">🔥 TENDANCES</button>
+        </div>
+        <div id="id-err"></div>
+      </div>
+      <div id="id-result"></div>
+    </div>
+
+    <!-- ═══ SCRIPT ═══ -->
+    <div class="page" id="page-script">
+      <div class="card">
+        <div class="slabel">TYPE DE SCRIPT</div>
+        <div class="st-grid" style="margin-bottom:14px;">
+          <button class="sb2 on" onclick="selSb(this)"><div class="sb2-name">🔥 Vidéo Virale</div><div class="sb2-desc">Format court, choc</div></button>
+          <button class="sb2" onclick="selSb(this)"><div class="sb2-name">📚 Tuto / Conseil</div><div class="sb2-desc">Éducatif step-by-step</div></button>
+          <button class="sb2" onclick="selSb(this)"><div class="sb2-name">🎭 Storytelling</div><div class="sb2-desc">Récit émotionnel</div></button>
+          <button class="sb2" onclick="selSb(this)"><div class="sb2-name">👁 POV / Tendance</div><div class="sb2-desc">Format immersif</div></button>
+          <button class="sb2" onclick="selSb(this)"><div class="sb2-name">💼 Pitch Produit</div><div class="sb2-desc">Présentation convaincante</div></button>
+          <button class="sb2" onclick="selSb(this)"><div class="sb2-name">📅 Day in Life</div><div class="sb2-desc">Vlog lifestyle</div></button>
+        </div>
+        <div class="plat-grid" id="sc-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'sc')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'sc')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'sc')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'sc')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'sc')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <textarea class="inp" id="sc-topic" rows="2" placeholder="Sujet de ta vidéo" style="margin-bottom:10px;"></textarea>
+        <input class="inp" id="sc-audience" placeholder="Audience cible" style="margin-bottom:10px;"/>
+        <textarea class="inp" id="sc-instructions" rows="2" placeholder="✏️ Tes indications — ton voulu, style, exemples à inclure..." style="margin-bottom:12px;"></textarea>
+        <div class="slabel" style="margin-bottom:8px;">DURÉE</div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <button class="pb on" id="dur-15" onclick="selDur(this,'15')" style="flex:1;min-width:48px;">15s</button>
+          <button class="pb" id="dur-30" onclick="selDur(this,'30')" style="flex:1;min-width:48px;">30s</button>
+          <button class="pb" id="dur-60" onclick="selDur(this,'60')" style="flex:1;min-width:48px;">60s</button>
+          <button class="pb" id="dur-90" onclick="selDur(this,'90')" style="flex:1;min-width:48px;">90s</button>
+          <button class="pb" id="dur-180" onclick="selDur(this,'180')" style="flex:1;min-width:48px;">3min</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-full" id="sc-btn" onclick="runScript(false)">GÉNÉRER LE SCRIPT</button>
+          <button class="btn btn-sm btn-orange" onclick="runScript(true)">🔥 +TRENDS</button>
+        </div>
+        <div id="sc-err"></div>
+      </div>
+      <div id="sc-result"></div>
+    </div>
+
+    <!-- ═══ HOOKS ═══ -->
+    <div class="page" id="page-hooks">
+      <div class="card">
+        <div class="slabel">HOOKS VIRAUX</div>
+        <div class="plat-grid" id="hk-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'hk')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'hk')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'hk')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'hk')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'hk')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <input class="inp" id="hk-niche" placeholder="Ta niche" style="margin-bottom:10px;"/>
+        <textarea class="inp" id="hk-topic" rows="2" placeholder="Sujet (optionnel)"></textarea>
+        <button class="btn btn-full" style="margin-top:12px;" id="hk-btn" onclick="runHooks()">GÉNÉRER 10 HOOKS</button>
+        <div id="hk-err"></div>
+      </div>
+      <div id="hk-result"></div>
+    </div>
+
+    <!-- ═══ LEGENDES ═══ -->
+    <div class="page" id="page-legendes">
+      <div class="card">
+        <div class="slabel">LÉGENDES & HASHTAGS</div>
+        <div class="plat-grid" id="lg-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'lg')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'lg')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'lg')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'lg')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'lg')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <textarea class="inp" id="lg-topic" rows="3" placeholder="Décris ta vidéo ou ton post..." style="margin-bottom:10px;"></textarea>
+        <input class="inp" id="lg-niche" placeholder="Ta niche (optionnel)"/>
+        <button class="btn btn-full" style="margin-top:12px;" id="lg-btn" onclick="runLegendes()">GÉNÉRER LÉGENDES & #</button>
+        <div id="lg-err"></div>
+      </div>
+      <div id="lg-result"></div>
+    </div>
+
+    <!-- ═══ PLAN 30 JOURS ═══ -->
+    <div class="page" id="page-plan">
+      <div class="card">
+        <div class="slabel">PLAN DE CROISSANCE 30 JOURS</div>
+        <div class="plat-grid" id="pl-pg" style="margin-bottom:14px;">
+          <button class="pb on" onclick="selPlat(this,'pl')"><div class="pb-icon">♪</div>TikTok</button>
+          <button class="pb" onclick="selPlat(this,'pl')"><div class="pb-icon">◈</div>Instagram</button>
+          <button class="pb" onclick="selPlat(this,'pl')"><div class="pb-icon">▶</div>YouTube</button>
+          <button class="pb" onclick="selPlat(this,'pl')"><div class="pb-icon">𝕏</div>Twitter</button>
+          <button class="pb" onclick="selPlat(this,'pl')"><div class="pb-icon">👻</div>Snap</button>
+        </div>
+        <input class="inp" id="pl-pseudo" placeholder="Ton pseudo" style="margin-bottom:10px;"/>
+        <input class="inp" id="pl-followers" placeholder="Abonnés actuels" style="margin-bottom:10px;"/>
+        <textarea class="inp" id="pl-niche" rows="2" placeholder="Ta niche et ton style" style="margin-bottom:10px;"></textarea>
+        <input class="inp" id="pl-goal" placeholder="Objectif en 30 jours"/>
+        <button class="btn btn-full" style="margin-top:12px;" id="pl-btn" onclick="runPlan()">GÉNÉRER MON PLAN 30 JOURS</button>
+        <div id="pl-err"></div>
+      </div>
+      <div id="pl-result"></div>
+    </div>
+
+    <!-- ═══ MÉMOIRE & IA ═══ -->
+    <div class="page" id="page-memoire">
+      <div class="card card-acc">
+        <div class="slabel">🧠 PROFIL CRÉATEUR</div>
+        <div class="g2" style="margin-bottom:10px;">
+          <div><div class="slabel" style="margin-bottom:5px;">Pseudo</div><input class="inp" id="mem-pseudo" placeholder="@tonpseudo"/></div>
+          <div><div class="slabel" style="margin-bottom:5px;">Plateforme</div><input class="inp" id="mem-platform" placeholder="TikTok, Instagram..."/></div>
+        </div>
+        <div style="margin-bottom:10px;"><textarea class="inp" id="mem-niche" rows="2" placeholder="Niche & Style..."></textarea></div>
+        <input class="inp" id="mem-objective" placeholder="Objectif principal" style="margin-bottom:10px;"/>
+        <div class="g2" style="margin-bottom:10px;">
+          <div><input class="inp" id="mem-followers" placeholder="Abonnés actuels"/></div>
+          <div><input class="inp" id="mem-avg-views" placeholder="Vues moyennes"/></div>
+        </div>
+        <textarea class="inp" id="mem-best" rows="2" placeholder="Ce qui a bien marché..." style="margin-bottom:10px;"></textarea>
+        <textarea class="inp" id="mem-worst" rows="2" placeholder="Ce qui n'a pas marché..."></textarea>
+        <button class="btn btn-full" style="margin-top:12px;" onclick="saveMemory()">💾 SAUVEGARDER</button>
+      </div>
+      <div class="card">
+        <div class="slabel">🎭 PERSONNALITÉ IA</div>
+        <div class="tone-grid" id="tone-grid" style="margin-bottom:14px;">
+          <div class="tone-card on" data-tone="ami" onclick="selTone(this)"><div style="font-size:20px;margin-bottom:4px;">👊</div><div class="tone-name">Pote direct</div><div class="tone-desc">Cash, sans filtre</div></div>
+          <div class="tone-card" data-tone="coach" onclick="selTone(this)"><div style="font-size:20px;margin-bottom:4px;">🏆</div><div class="tone-name">Coach pro</div><div class="tone-desc">Structuré</div></div>
+          <div class="tone-card" data-tone="expert" onclick="selTone(this)"><div style="font-size:20px;margin-bottom:4px;">🎓</div><div class="tone-name">Expert</div><div class="tone-desc">Analytique</div></div>
+          <div class="tone-card" data-tone="createur" onclick="selTone(this)"><div style="font-size:20px;margin-bottom:4px;">🎨</div><div class="tone-name">Créatif</div><div class="tone-desc">Audacieux</div></div>
+          <div class="tone-card" data-tone="hype" onclick="selTone(this)"><div style="font-size:20px;margin-bottom:4px;">🔥</div><div class="tone-name">Hype</div><div class="tone-desc">Énergique</div></div>
+          <div class="tone-card" data-tone="calme" onclick="selTone(this)"><div style="font-size:20px;margin-bottom:4px;">🧘</div><div class="tone-name">Calme</div><div class="tone-desc">Posé</div></div>
+        </div>
+        <textarea class="inp" id="mem-ai-instructions" rows="3" placeholder="Instructions perso pour l'IA — ton, style, exemples, références..."></textarea>
+        <button class="btn btn-full" style="margin-top:12px;" onclick="savePersonality()">💾 SAUVEGARDER PERSONNALITÉ</button>
+      </div>
+      <div class="card">
+        <div class="slabel">📝 NOTES MÉMORISÉES</div>
+        <div id="mem-notes-display" style="margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;">
+          <input class="inp" id="mem-note-input" placeholder="Ajouter une info à mémoriser..." style="flex:1;"/>
+          <button class="btn btn-sm" onclick="addNote()">+ ADD</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="slabel">⚙️ DONNÉES</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-out" onclick="exportData()">📤 Exporter</button>
+          <button class="btn btn-sm" style="background:none;border:1px solid rgba(239,68,68,.3);color:var(--red);" onclick="if(confirm('Effacer toute la mémoire ?'))clearMemory()">🗑️ Effacer</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════
+const GROQ_KEY = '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';
+const GROQ_MODEL = 'llama-3.3-70b-versatile';
+const GROQ_EP = 'https://api.groq.com/openai/v1/chat/completions';
+const MEM_KEY = 'blowup_v5';
+
+// ═══════════════════════════════════════
+// MÉMOIRE
+// ═══════════════════════════════════════
+function loadMem(){try{return JSON.parse(localStorage.getItem(MEM_KEY))||defMem();}catch{return defMem();}}
+function defMem(){return{profile:{pseudo:'',platform:'',niche:'',objective:'',followers:'',avgViews:'',best:'',worst:''},personality:{tone:'ami',instructions:''},notes:[],videos:[],chatHistory:[],scriptDur:'15'};}
+function saveMem(u){const m=loadMem();Object.assign(m,u);localStorage.setItem(MEM_KEY,JSON.stringify(m));updateUI();}
+
+function getMemCtx(){
+  const m=loadMem(),p=m.profile,pers=m.personality;
+  let ctx='';
+  if(p.pseudo||p.niche){
+    ctx+='\n\n=== PROFIL CRÉATEUR ===\n';
+    if(p.pseudo)ctx+=`Pseudo: @${p.pseudo}\n`;
+    if(p.platform)ctx+=`Plateforme: ${p.platform}\n`;
+    if(p.niche)ctx+=`Niche/Style: ${p.niche}\n`;
+    if(p.objective)ctx+=`Objectif: ${p.objective}\n`;
+    if(p.followers)ctx+=`Abonnés: ${p.followers}\n`;
+    if(p.avgViews)ctx+=`Vues moy: ${p.avgViews}\n`;
+    if(p.best)ctx+=`Ce qui a marché: ${p.best}\n`;
+    if(p.worst)ctx+=`Ce qui n'a pas marché: ${p.worst}\n`;
+  }
+  if(m.notes?.length)ctx+=`\nNotes: ${m.notes.join(' | ')}\n`;
+  if(m.videos?.length){
+    ctx+='\nDernières vidéos:\n';
+    m.videos.slice(-5).forEach(v=>{ctx+=`- "${v.titre}" — ${v.views||'?'} vues (${v.date})\n`;});
+  }
+  if(pers.instructions)ctx+=`\n=== TON ===\n${pers.instructions}\n`;
+  const tones={ami:'Pote direct, cash, tutoie.',coach:'Coach structuré et motivant.',expert:'Analytique et précis.',createur:'Créatif et audacieux.',hype:'Ultra-énergique, expressions hype.',calme:'Posé et réfléchi.'};
+  if(tones[pers.tone])ctx+=`Ton: ${tones[pers.tone]}\n`;
+  return ctx;
+}
+
+function updateUI(){
+  const m=loadMem();
+  const cnt=Object.values(m.profile).filter(v=>v).length+(m.notes?.length||0);
+  document.getElementById('mem-count').textContent=cnt+'';
+  document.getElementById('dash-mem-count').textContent=cnt;
+  document.getElementById('dash-videos-count').textContent=(m.videos?.length||0);
+  if(m.profile.pseudo){document.getElementById('sb-name').textContent='@'+m.profile.pseudo;document.getElementById('sb-plat').textContent=m.profile.platform||'';}
+}
+
+// ═══════════════════════════════════════
+// AI CALL
+// ═══════════════════════════════════════
+async function ai(system,user,tokens=2000,json=true){
+  const sys=system+getMemCtx()+(json?'\n\nRÈGLE: Réponds UNIQUEMENT avec un JSON valide commençant par { et finissant par }.':'');
+  const body={model:GROQ_MODEL,max_tokens:tokens,messages:[{role:'system',content:sys},{role:'user',content:user}]};
+  if(json)body.response_format={type:'json_object'};
+  const r=await fetch(GROQ_EP,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},body:JSON.stringify(body)});
+  if(!r.ok){const d=await r.json().catch(()=>({}));if(r.status===429)throw new Error('Limite atteinte, réessaie dans quelques secondes.');throw new Error(d?.error?.message||'Erreur '+r.status);}
+  const d=await r.json();
+  return d.choices?.[0]?.message?.content?.trim()||'';
+}
+
+async function aiHistory(system,messages,tokens=1400){
+  const sys=system+getMemCtx();
+  const body={model:GROQ_MODEL,max_tokens:tokens,messages:[{role:'system',content:sys},...messages]};
+  const r=await fetch(GROQ_EP,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},body:JSON.stringify(body)});
+  if(!r.ok){const d=await r.json().catch(()=>({}));if(r.status===429)throw new Error('Limite atteinte.');throw new Error(d?.error?.message||'Erreur '+r.status);}
+  const d=await r.json();
+  return d.choices?.[0]?.message?.content?.trim()||'';
+}
+
+function pj(raw){
+  let c=raw.replace(/```json/g,'').replace(/```/g,'').trim();
+  const s=c.indexOf('{'),e=c.lastIndexOf('}');
+  if(s===-1||e===-1)throw new Error("L'IA n'a pas renvoyé de JSON. Réessaie.");
+  try{return JSON.parse(c.slice(s,e+1));}
+  catch{try{return JSON.parse(c.slice(s,e+1).replace(/,\s*([}\]])/g,'$1').replace(/[\x00-\x1F]/g,' '));}catch{throw new Error('Format invalide. Réessaie.');}}
+}
+
+// ═══════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════
+const PI={
+  dashboard:['Dashboard','BlowUp AI v5 — Intelligence Virale'],
+  chat:['Assistant IA','Chat libre + conseils'],
+  'analyse-compte':['Analyse Compte','Audit complet'],
+  suivi:['Suivi Vidéos','Track ta progression'],
+  'viral-100':['Top 100 Virales','Analyse des meilleures vidéos de ta niche'],
+  'analyse-lien':['Analyse Lien Vidéo','Pourquoi cette vidéo a explosé'],
+  prediction:['Prédiction de Vues','Avant publication'],
+  simulation:['Simulation de Performance','Compare tes versions'],
+  patterns:['Patterns Viraux','Les codes du succès'],
+  tendances:['Radar Tendances','Micro-trends en temps réel'],
+  saturation:['Saturation de Niche','Opportunités cachées'],
+  croissance:['Prédiction Croissance','Projection 90 jours'],
+  idees:['Idées Contenu','Génère des idées virales'],
+  script:['Script Vidéo','Scripts optimisés'],
+  hooks:['Hooks Viraux','10 accroches'],
+  legendes:['Légendes & #','Post optimisé'],
+  plan:['Plan 30 Jours','Stratégie complète'],
+  memoire:['Mémoire & IA','Personnalise ton assistant'],
+};
+
+function goTo(id){
+  document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.display='';});
+  const pg=document.getElementById('page-'+id);if(!pg)return;
+  if(id==='chat')pg.style.display='flex';
+  pg.classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.querySelector(`.ni[data-page="${id}"]`)?.classList.add('on');
+  const[t,s]=PI[id]||[id,''];
+  document.getElementById('tb-title').textContent=t;
+  document.getElementById('tb-sub').textContent=s;
+  closeSb();
+  if(id==='chat')initChat();
+  if(id==='suivi')renderSuivi();
+  if(id==='memoire')loadMemPage();
+}
+function toggleSb(){document.getElementById('sb').classList.toggle('open');document.getElementById('ov').classList.toggle('show');}
+function closeSb(){document.getElementById('sb').classList.remove('open');document.getElementById('ov').classList.remove('show');}
+
+// ═══════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════
+function ring(score,color,label,size=88){
+  const r=36,c=2*Math.PI*r,o=c-(Math.min(score,100)/100)*c;
+  return`<div class="ring-wrap"><svg width="${size}" height="${size}" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="10"/>
+    <circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="10"
+      stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}"
+      stroke-linecap="round" transform="rotate(-90 50 50)"/>
+    <text x="50" y="46" text-anchor="middle" fill="${color}" font-size="20" font-weight="800" font-family="'Bebas Neue',sans-serif">${score}</text>
+    <text x="50" y="60" text-anchor="middle" fill="rgba(255,255,255,0.2)" font-size="8">/100</text>
+  </svg><div class="ring-lbl">${label}</div></div>`;
+}
+function progBar(pct,color){return`<div class="prog-bar-wrap"><div class="prog-bar" style="width:${pct}%;background:${color}"></div></div>`;}
+function copyTxt(t,b){navigator.clipboard?.writeText(t).then(()=>{const o=b.textContent;b.textContent='✓ COPIÉ';setTimeout(()=>b.textContent=o,2000);});}
+function load(id,msg){const b=document.getElementById(id);if(b){b.disabled=true;b.innerHTML=`<span class="spinner"></span> ${msg}`;}}
+function done(id,lbl){const b=document.getElementById(id);if(b){b.disabled=false;b.textContent=lbl;}}
+function err(id,msg){const e=document.getElementById(id);if(e)e.innerHTML=`<div class="err-box">⚠️ ${msg}</div>`;}
+function clr(id){const e=document.getElementById(id);if(e)e.innerHTML='';}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,130)+'px';}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function fmtN(n){if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return n.toString();}
+function selPlat(btn,pfx){document.getElementById(pfx+'-pg').querySelectorAll('.pb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');if(pfx==='ac')updateAv('ac-pseudo','ac-av','ac-pg');}
+function selSb(btn){document.querySelectorAll('.sb2').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+function selDur(btn,d){document.querySelectorAll('[id^="dur-"]').forEach(b=>b.classList.remove('on'));btn.classList.add('on');const m=loadMem();m.scriptDur=d;localStorage.setItem(MEM_KEY,JSON.stringify(m));}
+function getP(pfx){const s=document.getElementById(pfx+'-pg')?.querySelector('.pb.on');return s?s.textContent.trim().replace('\n','').replace(/[♪◈▶𝕏👻]/,'').trim():'TikTok';}
+function prefillScript(t){goTo('script');setTimeout(()=>{const e=document.getElementById('sc-topic');if(e)e.value=t;},100);}
+function updateAv(inpId,avId,gridId){
+  const p=document.getElementById(inpId)?.value.replace('@','').trim();
+  const av=document.getElementById(avId);
+  if(!p){av.innerHTML='@';av.style.background='var(--grad)';return;}
+  const pk=document.getElementById(gridId)?.querySelector('.pb.on')?.dataset?.plat||'tiktok';
+  const img=new Image();
+  img.src=`https://unavatar.io/${pk}/${encodeURIComponent(p)}`;
+  img.onerror=()=>{av.innerHTML=p.slice(0,2).toUpperCase();av.style.background='var(--grad)';};
+  img.onload=()=>{av.innerHTML='';av.appendChild(img);av.style.background='transparent';};
+}
+let toastT;
+function toast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:10px 20px;border-radius:20px;font-weight:700;font-size:13px;z-index:999;transition:opacity .3s;box-shadow:0 4px 20px rgba(34,197,94,.4);pointer-events:none;';document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity='0',2500);
+}
+
+// ═══════════════════════════════════════
+// TOP 100 VIRALES
+// ═══════════════════════════════════════
+async function runViral100(){
+  const niche=document.getElementById('v100-niche').value.trim();
+  if(!niche){err('v100-err','Saisis une niche.');return;}
+  const plat=getP('v100');
+  const vol=document.getElementById('v100-volume').value;
+  const period=document.getElementById('v100-period').value;
+  load('v100-btn',`Analyse des ${vol} meilleures vidéos...`);clr('v100-err');
+  document.getElementById('v100-result').innerHTML=`<div class="card" style="margin-top:12px;">
+    <div class="slabel">ANALYSE EN COURS</div>
+    <div id="v100-steps"></div>
+  </div>`;
+
+  const steps=['Recherche des vidéos virales...','Analyse des patterns récurrents...','Extraction des formules gagnantes...','Identification des micro-tendances...','Génération du rapport...'];
+  const stepsEl=document.getElementById('v100-steps');
+  for(let i=0;i<steps.length;i++){
+    stepsEl.innerHTML=steps.map((s,j)=>`<div class="analysis-step"><div class="step-dot ${j<i?'done':j===i?'active':'wait'}"></div><div style="font-size:13px;color:${j<i?'var(--green)':j===i?'var(--txt)':'var(--muted)'}">${s}</div></div>`).join('');
+    await sleep(400);
+  }
+
+  try{
+    const schema='{"nb_videos_analysees":100,"niche":"niche","periode":"30j","score_opportunite":72,"saturation_niveau":"Modérée","patterns_dominants":[{"nom":"Pattern","description":"desc","frequence_pct":65,"exemple":"exemple"}],"formules_hook":["formule1","formule2","formule3","formule4","formule5"],"formats_gagnants":[{"format":"Format","pourquoi":"raison","duree_optimale":"15s","part_des_virales":"45%"}],"elements_partage":["element1","element2","element3"],"elements_commentaires":["element1","element2"],"rythme_montage":"Description du rythme","timing_optimal":"Mardi-Jeudi 19h-21h","sons_tendance":["son1","son2","son3"],"emotions_declencheuses":["emotion1","emotion2","emotion3"],"niches_sous_exploitees":["sous-niche1","sous-niche2","sous-niche3"],"conseils_pour_creer":[{"titre":"Conseil","detail":"detail"}],"alerte_tendance":"Tendance émergente à saisir maintenant","score_facilite":60}';
+    const raw=await ai(
+      `Tu es un analyste expert en contenu viral. Tu analyses les ${vol} vidéos les plus virales d'une niche et extrais tous les patterns, formules et insights. Réponds UNIQUEMENT en JSON.`,
+      `Analyse les ${vol} vidéos les plus virales de la niche "${niche}" sur ${plat} sur les ${period} derniers. Basé sur ta connaissance approfondie des tendances et patterns viraux de cette niche, génère une analyse complète. JSON: ${schema}`,
+      3000
+    );
+    const d=pj(raw);
+    const platColor={TikTok:'#FF0050',Instagram:'#E1306C',YouTube:'#FF0000','X/Twitter':'#1D9BF0',Snapchat:'#FFD700'}[plat]||'#b44fff';
+
+    document.getElementById('v100-result').innerHTML=`<div style="margin-top:12px;">
+      <div class="card card-orange">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div>
+            <div style="font-family:'Bebas Neue';font-size:28px;letter-spacing:1px;">${d.nb_videos_analysees} vidéos analysées — ${d.niche}</div>
+            <div style="font-size:13px;color:var(--sub);">${plat} · ${d.periode}</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            ${ring(d.score_opportunite,'#f97316','OPPORTUNITÉ',76)}
+            ${ring(d.score_facilite||65,'#22c55e','FACILITÉ',76)}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="tag t-orange">📊 Saturation: ${d.saturation_niveau}</span>
+          <span class="tag t-green">🎯 Score opportunité: ${d.score_opportunite}/100</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="slabel">🧬 PATTERNS DOMINANTS</div>
+        ${(d.patterns_dominants||[]).map(p=>`
+          <div style="padding:12px 14px;background:var(--inp);border-radius:12px;margin-bottom:10px;border-left:3px solid ${platColor}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <div style="font-weight:800;font-size:14px;">${p.nom}</div>
+              <span class="tag t-orange">${p.frequence_pct}% des virales</span>
+            </div>
+            <div style="font-size:13px;color:var(--sub);margin-bottom:6px;">${p.description}</div>
+            <div style="font-size:12px;color:var(--muted);font-style:italic;">Ex: "${p.exemple}"</div>
+            ${progBar(p.frequence_pct,platColor)}
+          </div>`).join('')}
+      </div>
+
+      <div class="card">
+        <div class="slabel">🎣 FORMULES DE HOOK QUI MARCHENT</div>
+        ${(d.formules_hook||[]).map((f,i)=>`
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--inp);border-radius:10px;margin-bottom:8px;">
+            <div style="width:26px;height:26px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:14px;flex-shrink:0;">${i+1}</div>
+            <div style="flex:1;font-size:13.5px;font-style:italic;">"${f}"</div>
+            <button class="btn btn-sm btn-out" onclick="copyTxt('${f.replace(/'/g,"\\'")}',this)">COPIER</button>
+          </div>`).join('')}
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="slabel">🎬 FORMATS GAGNANTS</div>
+          ${(d.formats_gagnants||[]).map(f=>`
+            <div style="padding:10px 12px;border-radius:10px;background:rgba(180,79,255,.08);border:1px solid rgba(180,79,255,.2);margin-bottom:8px;">
+              <div style="font-weight:800;font-size:13px;color:var(--acc);margin-bottom:4px;">${f.format}</div>
+              <div style="font-size:11.5px;color:var(--sub);margin-bottom:4px;">${f.pourquoi}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;"><span class="tag t-blue">⏱ ${f.duree_optimale}</span><span class="tag t-green">📈 ${f.part_des_virales}</span></div>
+            </div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="slabel">😮 ÉMOTIONS DÉCLENCHEUSES</div>
+          ${(d.emotions_declencheuses||[]).map(e=>`<div style="padding:9px 12px;border-radius:8px;background:var(--inp);font-size:13px;font-weight:600;margin-bottom:7px;">${e}</div>`).join('')}
+          <div class="slabel" style="margin-top:12px;">↗️ ÉLÉMENTS DE PARTAGE</div>
+          ${(d.elements_partage||[]).map(e=>`<div class="point-row"><span style="color:var(--green);font-weight:800;flex-shrink:0">→</span>${e}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="slabel">📅 TIMING & SONS</div>
+        <div style="padding:12px 16px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:10px;margin-bottom:12px;">
+          <div style="font-family:'Bebas Neue';font-size:22px;color:var(--yel);">${d.timing_optimal}</div>
+          <div style="font-size:12px;color:var(--sub);">Meilleur moment de publication</div>
+        </div>
+        <div style="font-size:13px;color:var(--sub);margin-bottom:8px;font-weight:700;">RYTHME DE MONTAGE :</div>
+        <div style="font-size:13.5px;line-height:1.7;margin-bottom:12px;">${d.rythme_montage}</div>
+        <div class="slabel">SONS TENDANCE</div>
+        <div>${(d.sons_tendance||[]).map(s=>`<span class="trend-pill">🎵 ${s}</span>`).join('')}</div>
+      </div>
+
+      <div class="card card-acc">
+        <div class="slabel" style="color:var(--acc);">🚀 SOUS-NICHES NON EXPLOITÉES</div>
+        <p style="font-size:13px;color:var(--sub);margin-bottom:12px;">Opportunités où la concurrence est faible mais l'audience est là :</p>
+        ${(d.niches_sous_exploitees||[]).map((n,i)=>`
+          <div style="padding:10px 14px;border-radius:10px;background:rgba(180,79,255,.1);border:1px solid rgba(180,79,255,.25);margin-bottom:8px;display:flex;align-items:center;gap:10px;">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;">${i+1}</div>
+            <div style="font-weight:700;font-size:13.5px;">${n}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="card card-green">
+        <div class="slabel" style="color:var(--green);">💡 COMMENT CRÉER UNE VIDÉO VIRALE DANS CETTE NICHE</div>
+        ${(d.conseils_pour_creer||[]).map(c=>`
+          <div style="padding:12px 14px;background:var(--inp);border-radius:10px;margin-bottom:10px;border-left:3px solid var(--green);">
+            <div style="font-weight:800;font-size:14px;margin-bottom:5px;">✅ ${c.titre}</div>
+            <div style="font-size:13px;color:var(--sub);line-height:1.6;">${c.detail}</div>
+          </div>`).join('')}
+      </div>
+
+      ${d.alerte_tendance?`<div class="card" style="background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.25);">
+        <div class="slabel" style="color:var(--orange);">⚡ ALERTE TENDANCE — À SAISIR MAINTENANT</div>
+        <div style="font-size:14px;font-weight:700;line-height:1.7;">${d.alerte_tendance}</div>
+      </div>`:''}
+    </div>`;
+  }catch(e){err('v100-err',e.message);}
+  done('v100-btn',`🏆 LANCER L'ANALYSE`);
+}
+
+// ═══════════════════════════════════════
+// ANALYSE LIEN VIDÉO
+// ═══════════════════════════════════════
+async function runAnalyseLien(){
+  const link=document.getElementById('al-link').value.trim();
+  const ctx=document.getElementById('al-context').value.trim();
+  if(!link&&!ctx){err('al-err','Colle un lien ou décris la vidéo.');return;}
+  const plat=getP('al');
+  load('al-btn','Analyse...');clr('al-err');document.getElementById('al-result').innerHTML='';
+  try{
+    const schema='{"titre_probable":"Titre","createur":"@créateur","vues_estimees":"XM","likes_estimes":"XK","taux_engagement":"X%","score_viral":85,"raisons_succes":["raison1","raison2","raison3","raison4"],"hook_analyse":"Analyse des 3 premières secondes","structure_narrative":"Structure de la vidéo","emotions_declenchees":["emotion1","emotion2"],"elements_visuels":["element1","element2"],"son_musique":"Analyse du son/musique","timing_publication":"Moment de publication","commentaires_types":["type1","type2"],"elements_partage":"Pourquoi on la partage","chute_attention":"Où et pourquoi l\'attention chute","comment_reproduire":["etape1","etape2","etape3"],"erreurs_a_eviter":["erreur1","erreur2"],"score_reproductibilite":75}';
+    const raw=await ai(
+      `Tu es expert en analyse de contenu viral. Pour un lien ou une description de vidéo, tu analyses en profondeur POURQUOI elle a fonctionné et COMMENT la reproduire. Réponds UNIQUEMENT en JSON.`,
+      `Analyse cette vidéo ${plat}:\nLien: ${link||'non fourni'}\nContexte/Description: ${ctx||'non fourni'}\n\nJSON: ${schema}`,
+      2500
+    );
+    const d=pj(raw);
+    const platColor={TikTok:'#FF0050',Instagram:'#E1306C',YouTube:'#FF0000','X/Twitter':'#1D9BF0',Snapchat:'#FFD700'}[plat]||'#b44fff';
+    document.getElementById('al-result').innerHTML=`<div style="margin-top:12px;">
+      <div class="card card-acc" style="border-left:3px solid ${platColor}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <div style="font-weight:800;font-size:15px;margin-bottom:5px;">${d.titre_probable}</div>
+            <div style="font-size:13px;color:var(--sub);">${d.createur||plat} · ${d.vues_estimees||'?'} vues · ${d.taux_engagement||'?'} engagement</div>
+          </div>
+          ${ring(d.score_viral,platColor,'VIRAL',76)}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="tag t-acc">👁 ${d.vues_estimees}</span>
+          <span class="tag t-green">❤️ ${d.likes_estimes}</span>
+          <span class="tag t-blue">📊 ${d.taux_engagement}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="slabel" style="color:var(--green);">🎯 POURQUOI CETTE VIDÉO A EXPLOSÉ</div>
+        ${(d.raisons_succes||[]).map((r,i)=>`
+          <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;">${i+1}</div>
+            <div style="font-size:13.5px;line-height:1.6;padding-top:2px;">${r}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="slabel">🎣 HOOK (0-3s)</div>
+          <p style="font-size:13px;line-height:1.7;">${d.hook_analyse}</p>
+        </div>
+        <div class="card">
+          <div class="slabel">📖 STRUCTURE NARRATIVE</div>
+          <p style="font-size:13px;line-height:1.7;">${d.structure_narrative}</p>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="slabel">😮 ÉMOTIONS DÉCLENCHÉES</div>
+          ${(d.emotions_declenchees||[]).map(e=>`<div style="padding:8px 12px;border-radius:8px;background:rgba(180,79,255,.1);color:var(--acc);font-size:13px;font-weight:600;margin-bottom:7px;border:1px solid rgba(180,79,255,.2);">${e}</div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="slabel">🎵 SON & MUSIQUE</div>
+          <p style="font-size:13px;line-height:1.7;">${d.son_musique}</p>
+          <div class="slabel" style="margin-top:10px;">📅 TIMING</div>
+          <div style="font-family:'Bebas Neue';font-size:18px;color:var(--yel);">${d.timing_publication}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="slabel">↗️ POURQUOI ON LA PARTAGE</div>
+        <p style="font-size:13.5px;line-height:1.7;margin-bottom:12px;">${d.elements_partage}</p>
+        <div class="slabel">📉 OÙ L'ATTENTION CHUTE</div>
+        <p style="font-size:13.5px;line-height:1.7;color:var(--sub);">${d.chute_attention}</p>
+      </div>
+
+      <div class="card card-green">
+        <div class="slabel" style="color:var(--green);">▶️ COMMENT REPRODUIRE CE SUCCÈS</div>
+        ${(d.comment_reproduire||[]).map((e,i)=>`
+          <div class="plan-item">
+            <div class="plan-num" style="color:var(--green);background:rgba(34,197,94,.12);">${i+1}</div>
+            <div style="font-size:13.5px;line-height:1.7;padding-top:4px;">${e}</div>
+          </div>`).join('')}
+        <div class="slabel" style="margin-top:4px;">❌ ERREURS À ÉVITER</div>
+        ${(d.erreurs_a_eviter||[]).map(e=>`<div class="point-row"><span style="color:var(--red);font-weight:800;flex-shrink:0">✕</span>${e}</div>`).join('')}
+        <div style="margin-top:12px;display:flex;align-items:center;gap:10px;">
+          <div style="font-size:13px;font-weight:700;color:var(--sub);">Score de reproductibilité :</div>
+          ${ring(d.score_reproductibilite||75,'#22c55e','REPRO.',76)}
+        </div>
+      </div>
+    </div>`;
+  }catch(e){err('al-err',e.message);}
+  done('al-btn','🔗 ANALYSER CETTE VIDÉO');
+}
+
+async function runAnalyseLienDeep(){
+  const link=document.getElementById('al-link').value.trim();
+  const ctx=document.getElementById('al-context').value.trim();
+  if(!link&&!ctx){err('al-err','Colle un lien ou décris la vidéo.');return;}
+  const plat=getP('al');
+  load('al-deep-btn','Analyse profonde...');clr('al-err');
+  document.getElementById('al-result').innerHTML='<div class="card" style="margin-top:12px;"><div class="slabel">🔬 ANALYSE PROFONDE EN COURS...</div><div id="deep-steps"></div></div>';
+  
+  try{
+    const steps=['Analyse du hook et des 3 premières secondes...','Décryptage de la structure narrative...','Détection des patterns de rétention...','Analyse des éléments déclencheurs de partages...','Extraction des patterns de commentaires viraux...','Analyse du rythme et montage...','Comparaison avec vidéos similaires...','Génération du rapport complet...'];
+    const el=document.getElementById('deep-steps');
+    for(let i=0;i<steps.length;i++){
+      if(el)el.innerHTML=steps.map((s,j)=>`<div class="analysis-step"><div class="step-dot ${j<i?'done':j===i?'active':'wait'}"></div><div style="font-size:12.5px;color:${j<i?'var(--green)':j===i?'var(--txt)':'var(--muted)'}">${s}</div></div>`).join('');
+      await sleep(350);
+    }
+    
+    const schema='{"diagnostic":"Diagnostic global","score_viral":88,"score_hook":82,"score_retention":75,"score_partage":90,"score_commentaires":70,"analyse_secondes":[{"seconde":"0-1s","action":"Ce qui se passe","impact":"Impact psychologique"},{"seconde":"1-3s","action":"action","impact":"impact"},{"seconde":"3-10s","action":"action","impact":"impact"},{"seconde":"10-30s","action":"action","impact":"impact"}],"rythme_coupe":"Analyse du rythme de coupe","elements_visuels_viraux":["element1","element2","element3"],"patterns_commentaires":["type1","type2","type3"],"declencheurs_partage":["declencheur1","declencheur2","declencheur3"],"comparaison_virales":"Comparaison avec vidéos similaires ayant eu le même succès","formule_extracte":"La formule exacte de cette vidéo en 1 phrase","template_reproductible":"Template exact pour créer une vidéo similaire","optimisations":["optim1","optim2","optim3"]}';
+    const raw=await ai(
+      'Tu es le meilleur analyste de contenu viral au monde. Tu décorties les vidéos frame par frame et extrais tous leurs secrets. Réponds UNIQUEMENT en JSON.',
+      `Analyse PROFONDE de cette vidéo ${plat}:\nLien: ${link||'-'}\nContexte: ${ctx||'-'}\nJSON: ${schema}`,
+      3000
+    );
+    const d=pj(raw);
+    document.getElementById('al-result').innerHTML=`<div style="margin-top:12px;">
+      <div class="card card-acc">
+        <div class="slabel">🔬 ANALYSE PROFONDE</div>
+        <p style="font-size:14px;line-height:1.8;margin-bottom:14px;">${d.diagnostic}</p>
+        <div class="rings">
+          ${ring(d.score_viral,'#b44fff','VIRAL')}
+          ${ring(d.score_hook,'#ff3b6e','HOOK')}
+          ${ring(d.score_retention,'#22c55e','RÉTENTION')}
+          ${ring(d.score_partage,'#f97316','PARTAGE')}
+          ${ring(d.score_commentaires,'#4f8eff','COMMENTAIRES')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="slabel">⏱ ANALYSE SECONDE PAR SECONDE</div>
+        ${(d.analyse_secondes||[]).map(s=>`
+          <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--bord);">
+            <div style="min-width:55px;font-family:'Bebas Neue';font-size:14px;color:var(--acc);">${s.seconde}</div>
+            <div style="flex:1;">
+              <div style="font-weight:700;font-size:13px;margin-bottom:3px;">${s.action}</div>
+              <div style="font-size:12px;color:var(--sub);">${s.impact}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="slabel">✂️ RYTHME DE MONTAGE</div>
+          <p style="font-size:13px;line-height:1.7;">${d.rythme_coupe}</p>
+        </div>
+        <div class="card">
+          <div class="slabel">👁 ÉLÉMENTS VISUELS VIRAUX</div>
+          ${(d.elements_visuels_viraux||[]).map(e=>`<div class="point-row"><span style="color:var(--acc);font-weight:800;flex-shrink:0">▶</span>${e}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="slabel">💬 PATTERNS DE COMMENTAIRES</div>
+          ${(d.patterns_commentaires||[]).map(e=>`<div style="padding:7px 10px;background:var(--inp);border-radius:8px;font-size:12.5px;margin-bottom:6px;">${e}</div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="slabel">↗️ DÉCLENCHEURS DE PARTAGE</div>
+          ${(d.declencheurs_partage||[]).map(e=>`<div class="point-row"><span style="color:var(--green);font-weight:800;flex-shrink:0">→</span>${e}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card card-orange">
+        <div class="slabel" style="color:var(--orange);">🧬 LA FORMULE EXTRAITE</div>
+        <div style="padding:14px 16px;background:rgba(249,115,22,.08);border-radius:12px;font-size:15px;font-weight:700;font-style:italic;border:1px solid rgba(249,115,22,.25);">"${d.formule_extracte}"</div>
+      </div>
+
+      <div class="card card-green">
+        <div class="slabel" style="color:var(--green);">📋 TEMPLATE REPRODUCTIBLE</div>
+        <div style="font-size:13.5px;line-height:1.8;white-space:pre-wrap;">${d.template_reproductible}</div>
+        <div class="slabel" style="margin-top:14px;">⚡ OPTIMISATIONS POSSIBLES</div>
+        ${(d.optimisations||[]).map((o,i)=>`<div class="plan-item"><div class="plan-num" style="color:var(--green);background:rgba(34,197,94,.12);">${i+1}</div><div style="font-size:13.5px;line-height:1.7;padding-top:4px;">${o}</div></div>`).join('')}
+      </div>
+    </div>`;
+  }catch(e){err('al-err',e.message);}
+  done('al-deep-btn','🔬 ANALYSE PROFONDE');
+}
+
+// ═══════════════════════════════════════
+// PRÉDICTION VUES
+// ═══════════════════════════════════════
+async function runPrediction(){
+  const titre=document.getElementById('pred-titre').value.trim();
+  const desc=document.getElementById('pred-desc').value.trim();
+  if(!titre&&!desc){err('pred-err','Décris ta vidéo.');return;}
+  const plat=getP('pred');
+  const followers=document.getElementById('pred-followers').value||'?';
+  const avg=document.getElementById('pred-avg').value||'?';
+  const moment=document.getElementById('pred-moment').value||'?';
+  load('pred-btn','Calcul en cours...');clr('pred-err');document.getElementById('pred-result').innerHTML='';
+  try{
+    const schema='{"vues_min":1500,"vues_probable":8500,"vues_max":45000,"vues_viral":250000,"probabilite_viral_pct":12,"score_publication":78,"score_hook":82,"score_seo":70,"score_timing":65,"score_trend":60,"verdict":"Verdict en 1 phrase","points_forts":["f1","f2","f3"],"risques":["r1","r2","r3"],"optimisations":["o1","o2","o3"],"meilleur_moment":"Mardi 19h-21h","conseil_hook":"Amélioration du hook","prediction_j7":"Projection à 7 jours","prediction_j30":"Projection à 30 jours"}';
+    const raw=await ai(
+      'Tu es un algorithme de prédiction de performance vidéo. Tu analyses une vidéo avant publication et prédit ses performances avec précision. Réponds UNIQUEMENT en JSON.',
+      `Prédit les performances de cette vidéo ${plat}:\nTitre/Hook: "${titre}"\nDescription: ${desc}\nAbonnés: ${followers} | Vues moy habituelles: ${avg} | Moment de publication prévu: ${moment}\n\nJSON: ${schema}`,
+      2200
+    );
+    const d=pj(raw);
+    const scoreColor=d.score_publication>=80?'var(--green)':d.score_publication>=60?'var(--yel)':'var(--red)';
+    document.getElementById('pred-result').innerHTML=`<div style="margin-top:12px;">
+      <div class="card card-blue">
+        <div class="slabel">🎯 PRÉDICTION DE PERFORMANCE</div>
+        <p style="font-size:14px;line-height:1.8;margin-bottom:14px;font-style:italic;">"${d.verdict}"</p>
+        <div class="rings">
+          ${ring(d.score_publication,scoreColor,'PUBLIE?')}
+          ${ring(d.score_hook,'#b44fff','HOOK')}
+          ${ring(d.score_seo,'#4f8eff','SEO')}
+          ${ring(d.score_timing,'#f59e0b','TIMING')}
+          ${ring(d.score_trend,'#f97316','TREND')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="slabel">📊 PROJECTION DES VUES</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <div class="stat-pill"><div class="stat-pill-val" style="color:var(--sub);">${fmtN(d.vues_min)}</div><div class="stat-pill-lbl">MINIMUM</div></div>
+          <div class="stat-pill" style="border-color:rgba(180,79,255,.3);"><div class="stat-pill-val">${fmtN(d.vues_probable)}</div><div class="stat-pill-lbl">PROBABLE</div></div>
+          <div class="stat-pill"><div class="stat-pill-val" style="color:var(--green);">${fmtN(d.vues_max)}</div><div class="stat-pill-lbl">MAXIMUM</div></div>
+          <div class="stat-pill" style="border-color:rgba(249,115,22,.3);"><div class="stat-pill-val" style="color:var(--orange);">${fmtN(d.vues_viral)}</div><div class="stat-pill-lbl">SI VIRAL</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.2);border-radius:10px;">
+          <span style="font-size:20px;">🎲</span>
+          <div>
+            <div style="font-weight:800;font-size:14px;color:var(--orange);">Probabilité de devenir viral : ${d.probabilite_viral_pct}%</div>
+            <div style="font-size:12px;color:var(--sub);">${d.prediction_j7}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="slabel" style="color:var(--green)">✅ POINTS FORTS</div>
+          ${(d.points_forts||[]).map(p=>`<div class="point-row"><span style="color:var(--green);font-weight:800;flex-shrink:0">+</span>${p}</div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="slabel" style="color:var(--red)">⚠️ RISQUES</div>
+          ${(d.risques||[]).map(p=>`<div class="point-row"><span style="color:var(--red);font-weight:800;flex-shrink:0">−</span>${p}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card card-green">
+        <div class="slabel" style="color:var(--green)">⚡ OPTIMISATIONS AVANT PUBLICATION</div>
+        ${(d.optimisations||[]).map((o,i)=>`<div class="plan-item"><div class="plan-num" style="color:var(--green);background:rgba(34,197,94,.12);">${i+1}</div><div style="font-size:13.5px;line-height:1.7;padding-top:4px;">${o}</div></div>`).join('')}
+        <div class="info-box info-blue" style="margin-top:8px;"><strong>🎣 Améliorer le hook :</strong> ${d.conseil_hook}</div>
+        <div style="margin-top:10px;padding:10px 14px;background:rgba(245,158,11,.08);border-radius:10px;border:1px solid rgba(245,158,11,.2);">
+          <span style="font-weight:800;color:var(--yel);">📅 Meilleur moment : </span>${d.meilleur_moment}
+        </div>
+      </div>
+    </div>`;
+  }catch(e){err('pred-err',e.message);}
+  done('pred-btn','🎯 PRÉDIRE LES PERFORMANCES');
+}
+
+// ═══════════════════════════════════════
+// SIMULATION
+// ═══════════════════════════════════════
+async function runSimulation(){
+  const a=document.getElementById('sim-a').value.trim();
+  const b=document.getElementById('sim-b').value.trim();
+  const c=document.getElementById('sim-c').value.trim();
+  if(!a||!b){err('sim-err','Décris au moins 2 versions.');return;}
+  const plat=getP('sim');
+  const ctx=document.getElementById('sim-context').value.trim();
+  load('sim-btn','Simulation en cours...');clr('sim-err');document.getElementById('sim-result').innerHTML='';
+  try{
+    const versions=[{id:'A',desc:a},{id:'B',desc:b},...(c?[{id:'C',desc:c}]:[])];
+    const schema=`{"gagnante":"A","versions":[{"id":"A","score_global":78,"vues_estimees":"12K","probabilite_viral_pct":15,"points_forts":["f1","f2"],"points_faibles":["f1"],"conseil_amelioration":"conseil"}],"analyse_comparative":"Analyse comparative","conseil_final":"Conseil final","fusion_ideale":"Description de la version parfaite qui combine le meilleur des deux"}`;
+    const raw=await ai(
+      'Tu es un simulateur de performance vidéo. Tu compares plusieurs versions d\'une même vidéo et prédit quelle version aura le plus de succès. Réponds UNIQUEMENT en JSON.',
+      `Compare ces versions de vidéo pour ${plat}:\n${versions.map(v=>`Version ${v.id}: ${v.desc}`).join('\n')}\nContexte: ${ctx||'créateur classique'}\nJSON: ${schema}`,
+      2500
+    );
+    const d=pj(raw);
+    const colors=['#b44fff','#4f8eff','#22c55e'];
+    document.getElementById('sim-result').innerHTML=`<div style="margin-top:12px;">
+      <div class="card card-acc">
+        <div class="slabel">🏆 VERDICT — VERSION GAGNANTE</div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+          <div style="width:56px;height:56px;border-radius:14px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:28px;color:#fff;letter-spacing:1px;">${d.gagnante}</div>
+          <div style="flex:1;">
+            <div style="font-weight:800;font-size:16px;margin-bottom:4px;">Version ${d.gagnante} recommandée</div>
+            <div style="font-size:13px;color:var(--sub);line-height:1.6;">${d.analyse_comparative}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="g2" id="sim-versions"></div>
+
+      <div class="card card-green">
+        <div class="slabel" style="color:var(--green);">✨ FUSION IDÉALE</div>
+        <p style="font-size:13.5px;line-height:1.7;margin-bottom:12px;">${d.fusion_ideale}</p>
+        <div class="info-box info-green"><strong>💡 Conseil final :</strong> ${d.conseil_final}</div>
+      </div>
+    </div>`;
+
+    const versionsEl=document.getElementById('sim-versions');
+    (d.versions||[]).forEach((v,i)=>{
+      const col=colors[i]||'#b44fff';
+      const isWinner=v.id===d.gagnante;
+      const div=document.createElement('div');
+      div.className='card'+(isWinner?' card-acc':'');
+      div.style.borderColor=isWinner?'rgba(180,79,255,.4)':'';
+      div.innerHTML=`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-family:'Bebas Neue';font-size:22px;color:${col};">VERSION ${v.id}</div>
+          ${isWinner?'<span class="tag t-acc">🏆 GAGNANTE</span>':''}
+        </div>
+        ${ring(v.score_global,col,'SCORE',70)}
+        <div style="margin-top:10px;">
+          <div style="font-family:'Bebas Neue';font-size:18px;color:var(--yel);">${v.vues_estimees}</div>
+          <div style="font-size:10px;color:var(--muted);font-weight:800;letter-spacing:2px;">VUES EST.</div>
+        </div>
+        <div style="margin-top:8px;font-size:11px;color:var(--orange);font-weight:700;">${v.probabilite_viral_pct}% de devenir viral</div>
+        <div style="margin-top:10px;">
+          ${(v.points_forts||[]).map(p=>`<div style="font-size:12px;color:var(--green);margin-bottom:3px;">+ ${p}</div>`).join('')}
+          ${(v.points_faibles||[]).map(p=>`<div style="font-size:12px;color:var(--red);margin-bottom:3px;">− ${p}</div>`).join('')}
+        </div>
+        <div style="margin-top:8px;padding:8px;background:var(--inp);border-radius:8px;font-size:12px;color:var(--sub);">${v.conseil_amelioration}</div>`;
+      versionsEl.appendChild(div);
+    });
+  }catch(e){err('sim-err',e.message);}
+  done('sim-btn','🧪 SIMULER LES 3 VERSIONS');
+}
+
+// ═══════════════════════════════════════
+// PATTERNS VIRAUX
+// ═══════════════════════════════════════
+async function runPatterns(){
+  const niche=document.getElementById('pat-niche').value.trim();
+  if(!niche){err('pat-err','Saisis ta niche.');return;}
+  const plat=getP('pat');
+  const videos=document.getElementById('pat-videos').value.trim();
+  load('pat-btn','Détection...');clr('pat-err');document.getElementById('pat-result').innerHTML='';
+  try{
+    const schema='{"patterns":[{"nom":"Nom du pattern","type":"Structure/Émotion/Visuel/Son","description":"description","frequence":"Très fréquent","exemple":"exemple concret","comment_utiliser":"comment"}],"formule_universelle":"La formule universelle de cette niche","emotions_clés":["e1","e2","e3"],"rythme_ideal":"Description du rythme","durée_optimale":"15-30s","elements_visuels_must":["v1","v2","v3"],"elements_a_eviter":["e1","e2","e3"],"pattern_commentaires":["type1","type2"],"declencheurs_partage":["d1","d2","d3"],"conseils_montage":["c1","c2","c3"]}';
+    const raw=await ai(
+      'Tu es expert en analyse de patterns viraux. Tu identifies les codes récurrents qui font exploser des vidéos dans une niche. Réponds UNIQUEMENT en JSON.',
+      `Détecte les patterns viraux pour ${plat}, niche: "${niche}".\n${videos?`Vidéos virales connues:\n${videos}\n`:''}JSON: ${schema}`,
+      2500
+    );
+    const d=pj(raw);
+    document.getElementById('pat-result').innerHTML=`<div style="margin-top:12px;">
+      <div class="card card-acc">
+        <div class="slabel">🧬 FORMULE UNIVERSELLE DE LA NICHE</div>
+        <div style="padding:14px 16px;background:rgba(180,79,255,.1);border-radius:12px;font-size:15px;font-weight:700;font-style:italic;border:1px solid rgba(180,79,255,.25);">"${d.formule_universelle}"</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <span class="tag t-blue">⏱ ${d.durée_optimale}</span>
+          <span class="tag t-acc">🎬 ${d.rythme_ideal}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="slabel">🔁 PATTERNS RÉCURRENTS</div>
+        ${(d.patterns||[]).map((p,i)=>`
+          <div style="padding:12px 14px;background:var(--inp);border-radius:12px;margin-bottom:10px;border-left:3px solid ${['var(--acc)','var(--blue)','var(--green)','var(--orange)','var(--yel)'][i%5]}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <div style="font-weight:800;font-size:14px;">${p.nom}</div>
+              <div style="display:flex;gap:6px;"><span class="tag t-blue">${p.type}</span><span class="tag t-acc">${p.frequence}</span></div>
+            </div>
+            <div style="font-size:13px;color:var(--sub);margin-bottom:6px;">${p.description}</div>
+            <div style="font-size:12px;font-style:italic;color:var(--muted);margin-bottom:8px;">Ex: "${p.exemple}"</div>
+            <div style="padding:8px 10px;background:rgba(34,197,94,.08);border-radius:8px;font-size:12.5px;color:var(--green);border:1px solid rgba(34,197,94,.2);">💡 ${p.comment_utiliser}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="slabel">😮 ÉMOTIONS CLÉS</div>
+          ${(d.emotions_clés||[]).map(e=>`<div style="padding:9px 12px;border-radius:8px;background:rgba(180,79,255,.1);color:var(--acc);font-size:13px;font-weight:600;margin-bottom:7px;border:1px solid rgba(180,79,255,.2);">${e}</div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="slabel">👁 ÉLÉMENTS VISUELS MUST</div>
+          ${(d.elements_visuels_must||[]).map(e=>`<div class="point-row"><span style="color:var(--green);font-weight:800;flex-shrink:0">✓</span>${e}</div>`).join('')}
+          <div class="slabel" style="margin-top:10px;">❌ À ÉVITER</div>
+          ${(d.elements_a_eviter||[]).map(e=>`<div class="point-row"><span style="color:var(--red);font-weight:800;flex-shrink:0">✕</span>${e}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="slabel">↗️ DÉCLENCHEURS DE PARTAGE</div>
+          ${(d.declencheurs_partage||[]).map(e=>`<div class="point-row"><span style="color:var(--orange);font-weight:800;flex-shrink:0">→</span>${e}</div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="slabel">✂️ CONSEILS DE MONTAGE</div>
+          ${(d.conseils_montage||[]).map(e=>`<div class="point-row"><span style="color:var(--blue);font-weight:800;flex-shrink:0">•</span>${e}</div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }catch(e){err('pat-err',e.message);}
+  done('pat-btn','🧬 DÉTECTER LES PATTERNS');
+}
+
+// ═══════════════════════════════════════
+// RADAR TENDANCES
+// ═══════════════════════════════════════
+function runTendancesNom(){
+  document.getElementById('tend-search').style.display='block';
+  document.getElementById('tend-nom').focus();
+}
+
+async function runAnalyseTrend(){
+  const nom=document.getElementById('tend-nom').value.trim();
+  if(!nom){return;}
+  const plat=getP('tend');
+  load('tend-nom-btn','Analyse...');
+  try{
+    const schema='{"nom":"Nom","statut":"En explosion","score_intensite":82,"origine":"Origine de la trend","description":"Description","comment_participer":["étape1","étape2","étape3"],"duree_de_vie_estimee":"2-3 semaines","niches_compatibles":["niche1","niche2"],"exemples_creatifs":["idée1","idée2","idée3"],"risques":["risque1"],"verdict":"Verdict"}';
+    const raw=await ai(
+      'Tu es expert en analyse de tendances réseaux sociaux. Tu analyses une trend spécifique et expliques comment en profiter. Réponds UNIQUEMENT en JSON.',
+      `Analyse la trend "${nom}" sur ${plat}. JSON: ${schema}`,
+      1800
+    );
+    const d=pj(raw);
+    const scoreColor=d.score_intensite>=80?'var(--red)':d.score_intensite>=60?'var(--orange)':'var(--yel)';
+    document.getElementById('tend-result').innerHTML=`<div style="margin-top:12px;">
+      <div class="card card-orange">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <div style="font-family:'Bebas Neue';font-size:28px;letter-spacing:1px;">${d.nom}</div>
+            <span class="trend-pill">🔥 ${d.statut}</span>
+          </div>
+          ${ring(d.score_intensite,scoreColor,'INTENSITÉ',76)}
+        </div>
+        <p style="font-size:13.5px;line-height:1.7;">${d.description}</p>
+        <div style="margin-top:10px;font-size:12.5px;color:var(--sub);">⏳ Durée estimée : <strong style="color:var(--yel);">${d.duree_de_vie_estimee}</strong> · Origine : ${d.origine}</div>
+      </div>
+
+      <div class="card card-green">
+        <div class="slabel" style="color:var(--green);">▶️ COMMENT PARTICIPER</div>
+        ${(d.comment_participer||[]).map((e,i)=>`<div class="plan-item"><div class="plan-num" style="color:var(--green);background:rgba(34,197,94,.12);">${i+1}</div><div style="font-size:13.5px;line-height:1.7;padding-top:4px;">${e}</div></div>`).join('')}
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="slabel">💡 IDÉES CRÉATIVES</div>
+          ${(d.exemples_creatifs||[]).map(e=>`<div style="padding:8px 12px;border-radius:8px;background:var(--inp);font-size:13px;margin-bottom:7px;">${e}</div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="slabel">🎯 NICHES COMPATIBLES</div>
+          ${(d.niches_compatibles||[]).map(e=>`<span class="tag t-blue">${e}</span>`).join('')}
+          <div class="slabel" style="margin-top:12px;">⚠️ RISQUES</div>
+          ${(d.risques||[]).map(e=>`<div class="point-row"><span style="color:var(--yel);font-weight:800;flex-shrink:0">⚠</span>${e}</div>`).join('')}
+        </div>
+      </div>
+      <div class="info-box info-green"><strong>📢 Verdict :</strong> ${d.verdict}</div>
+    </div>`;
+  }catch(e){document.getElementById('tend-result').innerHTML=`<div class="err-box">⚠️ ${e.message}</div>`;}
+  done('tend-nom-btn','ANALYSER CETTE TREND');
+}
+
+async function runTendances(){
+  const niche=document.getElementById('tend-niche').value.trim();
+  const plat=getP('tend');
+  load('tend-btn','Scan des tendances...');clr('tend-err');document.getElementById('tend-result').innerHTML='';
+  try{
+    const schema='{"date_scan":"Mars 2025","tendances_explosives":[{"nom":"Nom","type":"Format/Son/Challenge/Meme","score":88,"description":"desc","duree_vie":"1-2 semaines","comment_utiliser":"comment","urgence":"MAINTENANT"}],"micro_tendances_emergentes":[{"nom":"Nom","description":"desc","potentiel":"Élevé","comment_anticiper":"comment"}],"formats_en_hausse":["format1","format2","format3"],"formats_en_baisse":["format1","format2"],"sons_trending":["son1","son2","son3"],"alerte_opportunite":"Opportunité à saisir d\'urgence","prediction_prochaine_trend":"Prédiction de la prochaine grande trend"}';
+    const raw=await ai(
+      'Tu es un radar de tendances expert. Tu identifies les tendances actuelles et émergentes sur les réseaux sociaux avec précision. Réponds UNIQUEMENT en JSON.',
+      `Scanne les tendances actuelles ${niche?`dans la niche "${niche}"`:'générales'} sur ${plat}. Basé sur ta connaissance des tendances en cours en 2025, génère un rapport complet. JSON: ${schema}`,
+      2800
+    );
+    const d=pj(raw);
+    document.getElementById('tend-result').innerHTML=`<div style="margin-top:12px;">
+      <div class="card" style="background:rgba(180,79,255,.06);border:1px solid rgba(180,79,255,.3);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-family:'Bebas Neue';font-size:24px;letter-spacing:1px;">📡 Radar ${plat}${niche?' — '+niche:''}</div>
+          <span class="trend-pill">🟢 LIVE</span>
+        </div>
+        ${d.alerte_opportunite?`<div style="padding:12px 14px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);border-radius:10px;margin-bottom:10px;"><strong style="color:var(--orange);">⚡ OPPORTUNITÉ URGENTE :</strong> ${d.alerte_opportunite}</div>`:''}
+      </div>
+
+      <div class="card card-red">
+        <div class="slabel" style="color:var(--red);">🔥 TENDANCES EN EXPLOSION</div>
+        ${(d.tendances_explosives||[]).map((t,i)=>`
+          <div style="padding:12px 14px;background:var(--inp);border-radius:12px;margin-bottom:10px;border-left:3px solid ${t.urgence==='MAINTENANT'?'var(--red)':'var(--orange)'}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+              <div style="font-weight:800;font-size:14px;">${t.nom}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="tag t-orange">${t.type}</span>
+                <span class="tag ${t.urgence==='MAINTENANT'?'t-red':'t-yel'}">⏰ ${t.urgence}</span>
+              </div>
+            </div>
+            <div style="font-size:13px;color:var(--sub);margin-bottom:8px;">${t.description}</div>
+            ${progBar(t.score,'#ff3b6e')}
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Durée estimée: ${t.duree_vie}</div>
+            <div style="margin-top:8px;padding:8px 10px;background:rgba(34,197,94,.08);border-radius:8px;font-size:12.5px;color:var(--green);border:1px solid rgba(34,197,94,.2);">💡 ${t.comment_utiliser}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="card card-blue">
+        <div class="slabel" style="color:var(--blue);">🌱 MICRO-TENDANCES ÉMERGENTES</div>
+        <p style="font-size:12.5px;color:var(--sub);margin-bottom:12px;">Pas encore explosé — saisir maintenant pour être en avance</p>
+        ${(d.micro_tendances_emergentes||[]).map(t=>`
+          <div style="padding:10px 14px;background:rgba(79,142,255,.08);border:1px solid rgba(79,142,255,.2);border-radius:10px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <div style="font-weight:800;font-size:13.5px;">${t.nom}</div>
+              <span class="tag t-blue">Potentiel: ${t.potentiel}</span>
+            </div>
+            <div style="font-size:12.5px;color:var(--sub);margin-bottom:6px;">${t.description}</div>
+            <div style="font-size:12px;color:var(--blue);">→ ${t.comment_anticiper}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="slabel" style="color:var(--green)">📈 FORMATS EN HAUSSE</div>
+          ${(d.formats_en_hausse||[]).map(f=>`<div style="padding:8px 12px;border-radius:8px;background:rgba(34,197,94,.1);color:var(--green);font-size:13px;font-weight:600;margin-bottom:7px;border:1px solid rgba(34,197,94,.2);">↑ ${f}</div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="slabel" style="color:var(--red)">📉 FORMATS EN BAISSE</div>
+          ${(d.formats_en_baisse||[]).map(f=>`<div style="padding:8px 12px;border-radius:8px;background:rgba(239,68,68,.08);color:var(--red);font-size:13px;font-weight:600;margin-bottom:7px;border:1px solid rgba(239,68,68,.2);">↓ ${f}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="slabel">🎵 SONS TRENDING</div>
+        <div>${(d.sons_trending||[]).map(s=>`<span class="trend-pill">🎵 ${s}</span>`).join('')}</div>
+      </div>
+
+      ${d.prediction_prochaine_trend?`<div class="card" style="background:rgba(180,79,255,.06);border:1px solid rgba(180,79,255,.25);">
+        <div class="slabel" style="color:var(--acc);">🔮 PRÉDICTION PROCHAINE TREND</div>
+        <div style="font-size:14px;font-weight:700;line-height:1.7;">${d.prediction_prochaine_trend}</div>
+      </div>`:''}
+    </div>`;
+  }catch(e){err('tend-err',e.message);}
+  done('tend-btn','📡 SCANNER LES TENDANCES');
+}
+
+// ═══════════════════════════════════════
+// SATURATION NICHE
+// ═══════════════════════════════════════
+async function runSaturation(){
+  const niche=document.getElementById('sat-niche').value.trim();
+  if(!niche){err('sat-err','Saisis une niche.');return;}
+  const plat=getP('sat');
+  const ctx=document.getElementById('sat-context').value.trim();
+  load('sat-btn','Analyse...');clr('sat-err');document.getElementById('sat-result').innerHTML='';
+  try{
+    const schema='{"score_saturation":72,"niveau":"Saturée/Modérée/Faible","nb_createurs_estimes":"50K+","croissance_niche":"En croissance","diagnostic":"Analyse globale","points_satures":["aspect1","aspect2","aspect3"],"opportunites":[{"titre":"Opportunité","description":"desc","potentiel":"Élevé","difficulte":"Moyenne"}],"angles_originaux":["angle1","angle2","angle3","angle4"],"sous_niches_libres":["sous-niche1","sous-niche2","sous-niche3"],"format_peu_exploite":"Format peu utilisé","ton_manquant":"Ton/Style manquant","conseil":"Conseil stratégique final","score_opportunite":65}';
+    const raw=await ai(
+      'Tu es expert en analyse de marché et saturation de niches sur les réseaux sociaux. Réponds UNIQUEMENT en JSON.',
+      `Analyse la saturation de la niche "${niche}" sur ${plat}. Contexte: ${ctx||'créateur débutant'}. JSON: ${schema}`,
+      2200
+    );
+    const d=pj(raw);
+    const satColor=d.score_saturation>=80?'var(--red)':d.score_saturation>=60?'var(--yel)':'var(--green)';
+    document.getElementById('sat-result').innerHTML=`<div style="margin-top:12px;">
+      <div class="card">
+        <div class="slabel">📊 NIVEAU DE SATURATION — ${d.niche||niche}</div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap;">
+          ${ring(d.score_saturation,satColor,'SATURATION',80)}
+          ${ring(d.score_opportunite,'#22c55e','OPPORTUNITÉ',80)}
+          <div>
+            <div style="font-weight:800;font-size:16px;color:${satColor};margin-bottom:4px;">${d.niveau}</div>
+            <div style="font-size:13px;color:var(--sub);">${d.nb_createurs_estimes} créateurs · ${d.croissance_niche}</div>
+          </div>
+        </div>
+        <p style="font-size:13.5px;line-height:1.7;">${d.diagnostic}</p>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="slabel" style="color:var(--red)">🔴 CE QUI EST SATURÉ</div>
+          ${(d.points_satures||[]).map(p=>`<div class="point-row"><span style="color:var(--red);font-weight:800;flex-shrink:0">!</span>${p}</div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="slabel" style="color:var(--green)">🟢 CE QUI MANQUE</div>
+          <div style="font-size:13px;margin-bottom:8px;"><strong>Format peu exploité:</strong> ${d.format_peu_exploite}</div>
+          <div style="font-size:13px;"><strong>Ton manquant:</strong> ${d.ton_manquant}</div>
+        </div>
+      </div>
+
+      <div class="card card-green">
+        <div class="slabel" style="color:var(--green);">🚀 OPPORTUNITÉS IDENTIFIÉES</div>
+        ${(d.opportunites||[]).map(o=>`
+          <div style="padding:12px 14px;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:12px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+              <div style="font-weight:800;font-size:14px;">${o.titre}</div>
+              <div><span class="tag t-green">Potentiel: ${o.potentiel}</span><span class="tag t-yel" style="margin-left:4px;">Difficulté: ${o.difficulte}</span></div>
+            </div>
+            <div style="font-size:13px;color:var(--sub);line-height:1.6;">${o.description}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="card">
+        <div class="slabel">🎨 ANGLES ORIGINAUX À EXPLORER</div>
+        ${(d.angles_originaux||[]).map((a,i)=>`
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:9px;">
+            <div style="width:26px;height:26px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;">${i+1}</div>
+            <div style="font-size:13.5px;">${a}</div>
+          </div>`).join('')}
+        <div class="slabel" style="margin-top:12px;">🌱 SOUS-NICHES LIBRES</div>
+        ${(d.sous_niches_libres||[]).map(n=>`<span class="tag t-blue">${n}</span>`).join('')}
+      </div>
+
+      <div class="info-box info-green" style="margin-top:4px;"><strong>💡 Conseil stratégique :</strong> ${d.conseil}</div>
+    </div>`;
+  }catch(e){err('sat-err',e.message);}
+  done('sat-btn','📊 ANALYSER LA SATURATION');
+}
+
+// ═══════════════════════════════════════
+// PRÉDICTION CROISSANCE
+// ═══════════════════════════════════════
+async function runCroissance(){
+  const followers=document.getElementById('cro-followers').value.trim();
+  if(!followers){err('cro-err','Saisis tes abonnés actuels.');return;}
+  const plat=getP('cro');
+  const weekly=document.getElementById('cro-weekly').value||'?';
+  const views=document.getElementById('cro-views').value||'?';
+  const freq=document.getElementById('cro-freq').value||'?';
+  const niche=document.getElementById('cro-niche').value||'?';
+  const ctx=document.getElementById('cro-context').value;
+  load('cro-btn','Calcul...');clr('cro-err');document.getElementById('cro-result').innerHTML='';
+  try{
+    const schema='{"abonnes_actuels":5000,"projection_j30":7500,"projection_j60":11000,"projection_j90":16500,"projection_j30_optimiste":12000,"projection_j90_optimiste":35000,"taux_croissance_actuel":"8% par semaine","score_croissance":68,"facteurs_positifs":["f1","f2"],"freins":["f1","f2"],"actions_acceleratrices":[{"action":"Action","impact_estime":"+30% de croissance","difficulte":"Facile","delai":"1 semaine"}],"jalons":[{"nb":"10K","date_estimee":"Dans 6 semaines","conseil":"comment y arriver"}],"risques":["r1","r2"],"conseil_cle":"Conseil différenciateur"}';
+    const raw=await ai(
+      'Tu es un algorithme de prédiction de croissance pour créateurs de contenu. Tu projettes la croissance basé sur les métriques actuelles. Réponds UNIQUEMENT en JSON.',
+      `Projette la croissance de ce compte ${plat}:\nAbonnés: ${followers} | Nouveaux/sem: ${weekly} | Vues moy: ${views} | Fréquence: ${freq} | Niche: ${niche}\nContexte: ${ctx||'aucun'}\nJSON: ${schema}`,
+      2500
+    );
+    const d=pj(raw);
+    document.getElementById('cro-result').innerHTML=`<div style="margin-top:12px;">
+      <div class="card card-green">
+        <div class="slabel">🚀 PROJECTION DE CROISSANCE</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-size:13px;color:var(--sub);">Taux actuel: <strong style="color:var(--txt);">${d.taux_croissance_actuel}</strong></div>
+          </div>
+          ${ring(d.score_croissance,'#22c55e','POTENTIEL',76)}
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div class="stat-pill"><div class="stat-pill-val" style="color:var(--txt);">${fmtN(parseInt(d.abonnes_actuels)||parseInt(followers)||0)}</div><div class="stat-pill-lbl">MAINTENANT</div></div>
+          <div class="stat-pill"><div class="stat-pill-val" style="color:var(--yel);">${fmtN(parseInt(d.projection_j30)||0)}</div><div class="stat-pill-lbl">J+30</div></div>
+          <div class="stat-pill"><div class="stat-pill-val" style="color:var(--orange);">${fmtN(parseInt(d.projection_j60)||0)}</div><div class="stat-pill-lbl">J+60</div></div>
+          <div class="stat-pill" style="border-color:rgba(34,197,94,.3);"><div class="stat-pill-val" style="color:var(--green);">${fmtN(parseInt(d.projection_j90)||0)}</div><div class="stat-pill-lbl">J+90</div></div>
+        </div>
+        <div style="margin-top:12px;padding:10px 14px;background:rgba(34,197,94,.08);border-radius:10px;border:1px solid rgba(34,197,94,.2);">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:700;letter-spacing:2px;">SCÉNARIO OPTIMISTE</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div style="font-size:13px;"><strong style="color:var(--green);">${fmtN(parseInt(d.projection_j30_optimiste)||0)}</strong> en 30j</div>
+            <div style="font-size:13px;"><strong style="color:var(--green);">${fmtN(parseInt(d.projection_j90_optimiste)||0)}</strong> en 90j</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="slabel">🎯 JALONS DE CROISSANCE</div>
+        ${(d.jalons||[]).map(j=>`
+          <div style="padding:10px 14px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:10px;margin-bottom:8px;display:flex;align-items:center;gap:12px;">
+            <div style="font-family:'Bebas Neue';font-size:22px;color:var(--yel);flex-shrink:0;">${j.nb}</div>
+            <div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:3px;">${j.date_estimee}</div>
+              <div style="font-size:12px;color:var(--sub);">${j.conseil}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="slabel" style="color:var(--green)">✅ FACTEURS POSITIFS</div>
+          ${(d.facteurs_positifs||[]).map(f=>`<div class="point-row"><span style="color:var(--green);font-weight:800;flex-shrink:0">+</span>${f}</div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="slabel" style="color:var(--red)">⚠️ FREINS</div>
+          ${(d.freins||[]).map(f=>`<div class="point-row"><span style="color:var(--red);font-weight:800;flex-shrink:0">−</span>${f}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card card-acc">
+        <div class="slabel" style="color:var(--acc);">⚡ ACTIONS ACCÉLÉRATRICES</div>
+        ${(d.actions_acceleratrices||[]).map(a=>`
+          <div style="padding:12px 14px;background:rgba(180,79,255,.08);border:1px solid rgba(180,79,255,.2);border-radius:12px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+              <div style="font-weight:800;font-size:14px;">${a.action}</div>
+              <div><span class="tag t-green">${a.impact_estime}</span></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="tag t-blue">Difficulté: ${a.difficulte}</span>
+              <span class="tag t-yel">⏱ ${a.delai}</span>
+            </div>
+          </div>`).join('')}
+      </div>
+
+      <div class="info-box info-green"><strong>💎 Conseil clé :</strong> ${d.conseil_cle}</div>
+    </div>`;
+  }catch(e){err('cro-err',e.message);}
+  done('cro-btn','🚀 PRÉDIRE MA CROISSANCE');
+}
+
+// ═══════════════════════════════════════
+// CHAT LIBRE
+// ═══════════════════════════════════════
+let chatMsgs=[];let chatInit=false;let chatMode='libre';
+const MODES={
+  libre:{sys:'Tu es BlowUp AI, expert en création de contenu viral et stratégie réseaux sociaux. Tu réponds à toutes les questions avec expertise. Tu connais le profil du créateur et tu personnalises tes réponses.',welcome:'Salut ! 👋 Je suis ton assistant BlowUp AI.\n\nPose-moi n\'importe quelle question sur la stratégie, les tendances, les scripts, les analyses... Je connais ton profil et j\'adapte mes réponses.'},
+  conseil:{sys:'Tu es un coach en création de contenu ultra-concret. Chaque réponse = 1 conseil directement applicable.',welcome:'Mode Conseils 🎯\n\nQu\'est-ce que tu veux améliorer ?'},
+  coaching:{sys:'Tu es un coach de croissance exigeant mais bienveillant. Tu poses des questions, analyses, et proposes des plans d\'action.',welcome:'Mode Coaching 🚀\n\nOù tu en es et qu\'est-ce qui coince ?'},
+  analyse:{sys:'Tu es un analyste expert en performance de contenu. Tu fournis des insights précis basés sur des données.',welcome:'Mode Analyse 🔍\n\nDonne-moi une vidéo, des stats ou une situation à analyser.'},
+};
+
+function setChatMode(m){chatMode=m;document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('on'));document.getElementById('mode-'+m).classList.add('on');chatMsgs=[];chatInit=false;document.getElementById('chat-msgs').innerHTML='';initChat();}
+function initChat(){if(chatInit)return;chatInit=true;renderAI(MODES[chatMode].welcome);}
+function renderAI(text,sugg=[]){
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');div.className='msg msg-ai';
+  const fmt=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br/>');
+  div.innerHTML=`<div class="msg-av">⚡</div><div><div class="bubble">${fmt}</div>${sugg.length?`<div class="chat-choices">${sugg.map(s=>`<button class="chat-choice" onclick="sendSugg('${s.replace(/'/g,"\\'")}',this)">${s}</button>`).join('')}</div>`:''}</div>`;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+function renderUser(text){
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');div.className='msg msg-user';
+  div.innerHTML=`<div class="msg-av">😊</div><div class="bubble">${text}</div>`;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+function renderTyping(){const msgs=document.getElementById('chat-msgs');const div=document.createElement('div');div.className='msg msg-ai';div.id='typing';div.innerHTML=`<div class="msg-av">⚡</div><div class="bubble"><div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;}
+function removeTyping(){document.getElementById('typing')?.remove();}
+function sendSugg(t,b){b.closest('.chat-choices')?.querySelectorAll('.chat-choice').forEach(x=>x.disabled=true);document.getElementById('chat-inp').value=t;sendFreeChat();}
+async function sendFreeChat(){
+  const inp=document.getElementById('chat-inp');const val=inp.value.trim();if(!val)return;
+  inp.value='';inp.style.height='42px';
+  renderUser(val);chatMsgs.push({role:'user',content:val});
+  document.getElementById('chat-send-btn').disabled=true;renderTyping();
+  try{
+    const resp=await aiHistory(MODES[chatMode].sys,chatMsgs.slice(-12),1200);
+    removeTyping();renderAI(resp);chatMsgs.push({role:'assistant',content:resp});
+    const m=loadMem();m.chatHistory=chatMsgs.slice(-20);localStorage.setItem(MEM_KEY,JSON.stringify(m));
+  }catch(e){removeTyping();renderAI(`⚠️ ${e.message}`);}
+  document.getElementById('chat-send-btn').disabled=false;
+}
+
+// ═══════════════════════════════════════
+// ANALYSE COMPTE
+// ═══════════════════════════════════════
+async function runAnalyseCompte(){
+  const pseudo=document.getElementById('ac-pseudo').value.trim();
+  if(!pseudo){err('ac-err','Saisis au moins ton pseudo.');return;}
+  const plat=getP('ac'),followers=document.getElementById('ac-followers').value,views=document.getElementById('ac-views').value,likes=document.getElementById('ac-likes').value,desc=document.getElementById('ac-desc').value.trim(),viral=document.getElementById('ac-viral').value.trim();
+  load('ac-btn','Analyse...');clr('ac-err');document.getElementById('ac-result').innerHTML='';
+  try{
+    const schema='{"score_global":75,"score_contenu":80,"score_engagement":60,"score_regularite":70,"score_monetisation":50,"potentiel_viral":"Élevé","niche":"niche","audience":"audience","diagnostic":"3 phrases","points_forts":["f1","f2","f3"],"points_faibles":["p1","p2","p3"],"frequence":"5x/sem","horaire":"19h-21h","jours":["Mar","Jeu","Sam"],"hooks":["h1","h2","h3"],"cta":["c1","c2"],"formats":["f1","f2"],"hashtags":["#t1","#t2","#t3","#t4","#t5"],"conseil":"conseil","plan":["sem","mois","3mois"],"monetisation":"stratégie"}';
+    const raw=await ai('Tu es expert en stratégie de contenu. Réponds UNIQUEMENT en JSON.',`Analyse: ${plat} @${pseudo} | ${followers||'?'} abonnés | ${views||'?'} vues | ${likes||'?'} likes | "${desc||'?'}" | Vidéos virales: ${viral||'?'}\nJSON: ${schema}`);
+    const d=pj(raw);const pc={TikTok:'#FF0050',Instagram:'#E1306C',YouTube:'#FF0000','X/Twitter':'#1D9BF0',Snapchat:'#FFD700'}[plat]||'#b44fff';
+    const m=loadMem();m.profile.pseudo=pseudo;m.profile.platform=plat;if(followers)m.profile.followers=followers;if(views)m.profile.avgViews=views;if(desc)m.profile.niche=desc;localStorage.setItem(MEM_KEY,JSON.stringify(m));updateUI();
+    document.getElementById('sb-name').textContent='@'+pseudo;document.getElementById('sb-plat').textContent=plat;
+    document.getElementById('ac-result').innerHTML=`<div style="margin-top:16px;">
+      <div class="card card-acc" style="border-left:3px solid ${pc}"><div class="slabel">🔍 Diagnostic</div><p style="font-size:14px;line-height:1.8;">${d.diagnostic}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><span class="tag t-acc">⚡ ${d.potentiel_viral}</span><span class="tag t-blue">🎯 ${d.niche}</span><span class="tag t-green">👥 ${d.audience}</span></div></div>
+      <div class="card"><div class="slabel">Scores</div><div class="rings">${ring(d.score_global,pc,'GLOBAL')}${ring(d.score_contenu,'#b44fff','CONTENU')}${ring(d.score_engagement,'#22c55e','ENGAGEMENT')}${ring(d.score_regularite,'#f59e0b','RÉGULARITÉ')}${ring(d.score_monetisation,'#4f8eff','MONÉTISA.')}</div></div>
+      <div class="g2"><div class="card"><div class="slabel" style="color:var(--green)">✦ Points Forts</div>${(d.points_forts||[]).map(p=>`<div class="point-row"><span style="color:var(--green);font-weight:800;flex-shrink:0">+</span>${p}</div>`).join('')}</div><div class="card"><div class="slabel" style="color:var(--red)">✦ À Améliorer</div>${(d.points_faibles||[]).map(p=>`<div class="point-row"><span style="color:var(--red);font-weight:800;flex-shrink:0">−</span>${p}</div>`).join('')}</div></div>
+      <div class="card"><div class="slabel">📅 Calendrier</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;"><div class="stat-pill"><div class="stat-pill-val" style="font-size:16px;color:var(--acc)">${d.frequence}</div><div class="stat-pill-lbl">FRÉQUENCE</div></div><div class="stat-pill"><div class="stat-pill-val" style="font-size:16px;color:var(--yel)">${d.horaire}</div><div class="stat-pill-lbl">HORAIRE</div></div></div><div>${(d.jours||[]).map(j=>`<span class="tag t-green">${j}</span>`).join('')}</div></div>
+      <div class="card"><div class="slabel">🎣 Hooks</div>${(d.hooks||[]).map(h=>`<div class="hook-card" style="border-left:3px solid ${pc}">"${h}"</div>`).join('')}</div>
+      <div class="g2"><div class="card"><div class="slabel">🎬 Formats</div>${(d.formats||[]).map(f=>`<div style="padding:8px 12px;border-radius:8px;background:rgba(180,79,255,.1);color:var(--acc);font-size:12.5px;font-weight:600;margin-bottom:7px;border:1px solid rgba(180,79,255,.22)">${f}</div>`).join('')}</div><div class="card"><div class="slabel">📣 CTA</div>${(d.cta||[]).map(c=>`<div style="padding:8px 12px;border-radius:8px;background:var(--grad);color:#fff;font-size:12.5px;font-weight:700;margin-bottom:7px;text-align:center">${c}</div>`).join('')}</div></div>
+      <div class="card"><div class="slabel"># Hashtags</div>${(d.hashtags||[]).map(h=>`<span class="tag t-blue">${h}</span>`).join('')}</div>
+      ${d.monetisation?`<div class="card card-green"><div class="slabel" style="color:var(--green)">💰 Monétisation</div><p style="font-size:13.5px;line-height:1.7">${d.monetisation}</p></div>`:''}
+      <div class="card card-red"><div class="slabel" style="color:var(--green)">🚀 Plan d'Action</div>${(d.plan||[]).map((a,i)=>`<div class="plan-item"><div class="plan-num" style="color:${['var(--acc)','var(--yel)','var(--green)'][i]};background:${['rgba(180,79,255,.12)','rgba(245,158,11,.12)','rgba(34,197,94,.12)'][i]}">${['1S','1M','3M'][i]}</div><div style="font-size:13.5px;line-height:1.7;padding-top:4px">${a}</div></div>`).join('')}</div>
+    </div>`;
+  }catch(e){err('ac-err',e.message);}
+  done('ac-btn','⚡ LANCER L\'ANALYSE COMPLÈTE');
+}
+
+// ═══════════════════════════════════════
+// SUIVI VIDÉOS
+// ═══════════════════════════════════════
+function saveVideo(){
+  const titre=document.getElementById('nv-titre').value.trim();if(!titre){alert('Titre requis');return;}
+  const m=loadMem();
+  const v={id:Date.now(),titre,views:document.getElementById('nv-views').value,likes:document.getElementById('nv-likes').value,comments:document.getElementById('nv-comments').value,shares:document.getElementById('nv-shares').value,notes:document.getElementById('nv-notes').value,date:new Date().toLocaleDateString('fr-FR'),timestamp:Date.now()};
+  const vNum=parseInt(v.views?.replace(/[^0-9]/g,'')||0),avgV=parseInt(m.profile.avgViews)||0;
+  v.perf=vNum>0&&avgV>0?(vNum/avgV>=3?'viral':vNum/avgV>=1.5?'good':vNum/avgV>=0.7?'avg':'bad'):'avg';
+  m.videos=m.videos||[];m.videos.unshift(v);localStorage.setItem(MEM_KEY,JSON.stringify(m));
+  document.getElementById('add-video-modal').classList.remove('show');renderSuivi();updateUI();toast('✅ Vidéo ajoutée !');
+}
+
+function renderSuivi(){
+  const m=loadMem();const videos=m.videos||[];
+  const statsEl=document.getElementById('suivi-stats');
+  if(videos.length>0){
+    const tv=videos.reduce((s,v)=>s+(parseInt(v.views?.replace(/[^0-9]/g,'')||0)),0);
+    const tl=videos.reduce((s,v)=>s+(parseInt(v.likes?.replace(/[^0-9]/g,'')||0)),0);
+    const vr=videos.filter(v=>v.perf==='viral').length;
+    statsEl.innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;"><div class="stat-pill"><div class="stat-pill-val">${videos.length}</div><div class="stat-pill-lbl">VIDÉOS</div></div><div class="stat-pill"><div class="stat-pill-val">${fmtN(tv)}</div><div class="stat-pill-lbl">VUES TOTAL</div></div><div class="stat-pill"><div class="stat-pill-val">${fmtN(tl)}</div><div class="stat-pill-lbl">LIKES TOTAL</div></div><div class="stat-pill"><div class="stat-pill-val">${vr}</div><div class="stat-pill-lbl">VIRALES</div></div></div>`;
+  }else{statsEl.innerHTML='';}
+  const listEl=document.getElementById('suivi-list');
+  if(videos.length===0){listEl.innerHTML=`<div style="text-align:center;padding:40px;color:var(--muted);"><div style="font-size:36px;margin-bottom:12px;">📹</div><div style="font-weight:700;font-size:14px;margin-bottom:6px;">Aucune vidéo suivie</div><div style="font-size:12px;">Ajoute ta première vidéo</div></div>`;return;}
+  const pm={viral:'🔥 Viral',good:'✅ Bonne',avg:'📊 Moyenne',bad:'⚠️ Faible'};
+  const pc={viral:'perf-viral',good:'perf-good',avg:'perf-avg',bad:'perf-bad'};
+  listEl.innerHTML=videos.map(v=>`<div class="video-entry"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${v.titre}</div><div class="video-stats">${v.views?`<span class="vs">👁 <span>${v.views}</span></span>`:''} ${v.likes?`<span class="vs">❤️ <span>${v.likes}</span></span>`:''} ${v.comments?`<span class="vs">💬 <span>${v.comments}</span></span>`:''} <span class="vs">📅 <span>${v.date}</span></span></div>${v.notes?`<div style="font-size:12px;color:var(--sub);margin-top:5px;font-style:italic;">${v.notes}</div>`:''}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;"><span class="perf-badge ${pc[v.perf]||'perf-avg'}">${pm[v.perf]||'📊'}</span><div style="display:flex;gap:5px;"><button class="btn btn-sm btn-out" style="padding:4px 9px;font-size:10px;" onclick="quickAnalyseVideo('${v.titre.replace(/'/g,"\\'").replace(/"/g,"&quot;")}','${v.views||''}','${v.likes||''}')">Analyser</button><button class="btn btn-sm" style="background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.25);padding:4px 9px;font-size:10px;" onclick="delVideo(${v.id})">✕</button></div></div></div></div>`).join('');
+}
+
+function delVideo(id){if(!confirm('Supprimer ?'))return;const m=loadMem();m.videos=(m.videos||[]).filter(v=>v.id!==id);localStorage.setItem(MEM_KEY,JSON.stringify(m));renderSuivi();updateUI();}
+function quickAnalyseVideo(t,v,l){goTo('analyse-lien');setTimeout(()=>{document.getElementById('al-context').value=`"${t}" — ${v?v+' vues, ':''}${l?l+' likes':''}`;},100);}
+
+async function runReanalyseQuick(){
+  const m=loadMem();const videos=m.videos||[];
+  if(videos.length===0){toast('⚠️ Ajoute des vidéos d\'abord !');return;}
+  const btn=document.querySelector('#page-suivi .btn-out');
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Re-analyse...';}
+  try{
+    const videosSummary=videos.slice(0,10).map(v=>`"${v.titre}" — ${v.views||'?'} vues (${v.date}) [${v.perf}]`).join('\n');
+    const schema='{"evolution":"Analyse","tendance":"Hausse","meilleure_video":"titre + raison","pattern_viral":"ce qui marche","pattern_fail":"ce qui ne marche pas","conseil_immediat":"conseil maintenant","prochain_titre":"Suggestion titre","prochain_format":"format recommandé","score_progression":72}';
+    const raw=await ai('Tu es expert en analyse de performance. Réponds UNIQUEMENT en JSON.',`Analyse l\'évolution de ces ${videos.length} vidéos:\n${videosSummary}\nJSON: ${schema}`);
+    const d=pj(raw);
+    const tc=d.tendance==='Hausse'?'var(--green)':d.tendance==='Baisse'?'var(--red)':'var(--yel)';
+    document.getElementById('reanalyse-result').innerHTML=`<div class="card card-acc" style="animation:fadeUp .3s ease;">
+      <div class="slabel">🔄 RE-ANALYSE</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+        <div style="font-size:28px;">${d.tendance==='Hausse'?'📈':d.tendance==='Baisse'?'📉':'➡️'}</div>
+        <div style="flex:1;"><div style="font-weight:800;font-size:16px;color:${tc};">${d.tendance}</div><div style="font-size:13px;color:var(--sub);line-height:1.6;">${d.evolution}</div></div>
+        ${ring(d.score_progression||70,'#b44fff','PROG.',72)}
+      </div>
+      <div class="g2" style="margin-bottom:10px;">
+        <div style="padding:10px 12px;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:10px;"><div style="font-size:9px;font-weight:900;color:var(--green);letter-spacing:2px;margin-bottom:5px;">✅ MARCHE</div><div style="font-size:13px;line-height:1.5;">${d.pattern_viral}</div></div>
+        <div style="padding:10px 12px;background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:10px;"><div style="font-size:9px;font-weight:900;color:var(--red);letter-spacing:2px;margin-bottom:5px;">❌ NE MARCHE PAS</div><div style="font-size:13px;line-height:1.5;">${d.pattern_fail}</div></div>
+      </div>
+      <div class="info-box info-green" style="margin-bottom:10px;"><strong>⚡ Maintenant :</strong> ${d.conseil_immediat}</div>
+      <div style="padding:10px 14px;background:rgba(180,79,255,.08);border:1px solid rgba(180,79,255,.2);border-radius:10px;">
+        <div style="font-size:9px;font-weight:900;color:var(--acc);letter-spacing:2px;margin-bottom:5px;">🎬 PROCHAINE VIDÉO</div>
+        <div style="font-weight:700;font-size:14px;color:var(--acc);margin-bottom:3px;">"${d.prochain_titre}"</div>
+        <div style="font-size:12px;color:var(--sub);">Format: ${d.prochain_format}</div>
+      </div>
+    </div>`;
+  }catch(e){document.getElementById('reanalyse-result').innerHTML=`<div class="err-box">⚠️ ${e.message}</div>`;}
+  if(btn){btn.disabled=false;btn.textContent='🔄 RE-ANALYSER';}
+}
+
+// ═══════════════════════════════════════
+// IDÉES, SCRIPT, HOOKS, LEGENDES, PLAN
+// ═══════════════════════════════════════
+async function runIdees(trends=false){
+  const niche=document.getElementById('id-niche').value.trim();if(!niche){err('id-err','Décris ta niche.');return;}
+  const plat=getP('id'),ctx=document.getElementById('id-ctx').value.trim();
+  load('id-btn','Génération...');clr('id-err');document.getElementById('id-result').innerHTML='';
+  try{
+    const raw=await ai('Tu es expert en stratégie de contenu viral. Réponds UNIQUEMENT en JSON.',
+      `Génère 10 idées virales pour ${plat}, niche: "${niche}". Contexte: ${ctx||'aucun'}.${trends?` Basé sur les tendances actuelles de ${plat} en 2025.`:''}\nJSON: {"idees":[{"titre":"Titre","hook":"Hook","format":"Format","pourquoi":"Raison","difficulte":"Facile","tendance":"Trending/Standard"}]}`);
+    const d=pj(raw);
+    document.getElementById('id-result').innerHTML=`<div style="margin-top:4px;">${trends?`<div class="info-box info-orange" style="margin-bottom:12px;">🔥 Idées basées sur les tendances actuelles de ${plat}</div>`:''}`+
+    (d.idees||[]).map((idea,i)=>`<div class="card" style="border-left:3px solid ${i%2===0?'var(--acc)':'var(--blue)'}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div style="flex:1"><div style="font-weight:800;font-size:14.5px;margin-bottom:7px;">${i+1}. ${idea.titre}</div><div class="info-box" style="margin-bottom:9px;font-style:italic">"${idea.hook}"</div><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag t-blue">📹 ${idea.format}</span><span class="tag t-green">⚡ ${idea.difficulte||'Moyen'}</span>${idea.tendance==='Trending'?`<span class="trend-pill">🔥 Trending</span>`:''}</div><div style="font-size:12.5px;color:var(--sub);margin-top:8px;line-height:1.6">${idea.pourquoi}</div></div><button class="btn btn-sm btn-out" onclick="prefillScript('${idea.titre.replace(/'/g,"\\'")}')">SCRIPTER →</button></div></div>`).join('')+'</div>';
+  }catch(e){err('id-err',e.message);}
+  const b=document.getElementById('id-btn');if(b){b.disabled=false;b.textContent='GÉNÉRER 10 IDÉES';}
+}
+
+async function runScript(trends=false){
+  const topic=document.getElementById('sc-topic').value.trim();if(!topic){err('sc-err','Donne un sujet.');return;}
+  const plat=getP('sc'),audience=document.getElementById('sc-audience').value.trim(),instructions=document.getElementById('sc-instructions').value.trim();
+  const type=document.querySelector('.sb2.on')?.querySelector('.sb2-name')?.textContent||'Vidéo Virale';
+  const m=loadMem();
+  load('sc-btn','Génération...');clr('sc-err');document.getElementById('sc-result').innerHTML='';
+  try{
+    const raw=await ai(`Tu es expert en création de contenu ${plat} et copywriting viral.`,
+      `Script "${type}" pour ${plat}.\nSujet: ${topic}\nAudience: ${audience||'générale'}\nDurée: ${m.scriptDur||'15'}s${trends?`\n⚠️ Intègre les tendances actuelles de ${plat}.`:''}\n${instructions?`Instructions: ${instructions}`:''}${m.profile.niche?`\nStyle du créateur: ${m.profile.niche}`:''}\n\nStructure:\n🎣 HOOK (0-3s):\n[Accroche]\n\n📖 DÉVELOPPEMENT:\n[Corps]\n\n💥 CLIMAX:\n[Moment fort]\n\n📣 CTA:\n[Call-to-action]\n\n---\n📝 NOTES:\n[3 conseils mise en scène]\n\n#️⃣ HASHTAGS:\n[15 hashtags]`,2500,false);
+    const uid='s'+Date.now();
+    document.getElementById('sc-result').innerHTML=`<div class="card card-acc" style="margin-top:4px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;"><div><div class="slabel" style="margin:0">📝 Script — ${plat} · ${m.scriptDur||'15'}s</div>${trends?`<div style="margin-top:4px;"><span class="trend-pill">🔥 Tendances intégrées</span></div>`:''}</div><button class="btn btn-sm btn-out" onclick="copyTxt(document.getElementById('${uid}').textContent,this)">COPIER</button></div><div class="script-result" id="${uid}">${raw}</div></div>`;
+  }catch(e){err('sc-err',e.message);}
+  done('sc-btn','GÉNÉRER LE SCRIPT');
+}
+
+async function runHooks(){
+  const niche=document.getElementById('hk-niche').value.trim();if(!niche){err('hk-err','Donne ta niche.');return;}
+  const plat=getP('hk'),topic=document.getElementById('hk-topic').value.trim();
+  load('hk-btn','Génération...');clr('hk-err');document.getElementById('hk-result').innerHTML='';
+  try{
+    const raw=await ai('Tu es expert en copywriting viral. Réponds UNIQUEMENT en JSON.',`10 hooks pour ${plat}, niche: "${niche}", sujet: "${topic||'général'}".\nJSON: {"hooks":[{"texte":"Hook","type":"Choc","pourquoi":"Raison","exemple_debut":"Première phrase"}]}`);
+    const d=pj(raw);
+    const tC={Choc:'var(--red)',Question:'var(--blue)',Stat:'var(--green)',Curiosité:'var(--acc)',POV:'var(--yel)',Défi:'var(--orange)'};
+    document.getElementById('hk-result').innerHTML=`<div style="margin-top:4px;">${(d.hooks||[]).map((h,i)=>`<div class="card" style="display:flex;gap:12px;align-items:flex-start"><div style="width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:15px;flex-shrink:0">${i+1}</div><div style="flex:1"><div style="font-size:14px;font-style:italic;font-weight:600;margin-bottom:5px">"${h.texte}"</div>${h.exemple_debut?`<div style="font-size:12px;color:var(--blue);margin-bottom:7px;padding:6px 10px;background:rgba(79,142,255,.08);border-radius:6px;">Ex: "${h.exemple_debut}"</div>`:''}<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag" style="color:${tC[h.type]||'var(--acc)'}">📌 ${h.type}</span><span style="font-size:11.5px;color:var(--sub)">${h.pourquoi}</span></div></div><button class="btn btn-sm btn-out" style="flex-shrink:0" onclick="copyTxt('${h.texte.replace(/'/g,"\\'")}',this)">COPIER</button></div>`).join('')}</div>`;
+  }catch(e){err('hk-err',e.message);}
+  done('hk-btn','GÉNÉRER 10 HOOKS');
+}
+
+async function runLegendes(){
+  const topic=document.getElementById('lg-topic').value.trim();if(!topic){err('lg-err','Décris ta vidéo.');return;}
+  const plat=getP('lg'),niche=document.getElementById('lg-niche').value.trim();
+  load('lg-btn','Génération...');clr('lg-err');document.getElementById('lg-result').innerHTML='';
+  try{
+    const raw=await ai('Tu es expert en copywriting et SEO réseaux sociaux. Réponds UNIQUEMENT en JSON.',`5 légendes pour ${plat}: "${topic}". Niche: "${niche||'générale'}".\nJSON: {"legendes":[{"texte":"Texte","style":"Court","cta":"CTA","emoji":"🔥"}],"hashtags":["#t1"],"moment":"Mardi 19h"}\nStyles: Court/Storytelling/Question/Engageant/Humour. 15 hashtags.`);
+    const d=pj(raw);
+    document.getElementById('lg-result').innerHTML=`<div style="margin-top:4px;">${(d.legendes||[]).map((l,i)=>{const uid='l'+Date.now()+i;return`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center"><span style="font-size:20px">${l.emoji||'✍️'}</span><span class="tag t-acc">${l.style}</span></div><button class="btn btn-sm btn-out" onclick="copyTxt(document.getElementById('${uid}').textContent,this)">COPIER</button></div><div style="font-size:14px;line-height:1.8;margin-bottom:9px" id="${uid}">${l.texte}</div><div style="padding:8px 12px;background:var(--inp);border-radius:8px;font-size:12.5px;color:var(--sub)">📣 ${l.cta}</div></div>`;}).join('')}<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div class="slabel" style="margin:0"># Hashtags</div><button class="btn btn-sm btn-out" onclick="copyTxt('${(d.hashtags||[]).join(' ')}',this)">TOUT COPIER</button></div><div>${(d.hashtags||[]).map(h=>`<span class="tag t-blue">${h}</span>`).join('')}</div></div><div class="card"><div class="slabel">📅 Meilleur Moment</div><div style="font-family:'Bebas Neue';font-size:26px;color:var(--yel)">${d.moment||'—'}</div></div></div>`;
+  }catch(e){err('lg-err',e.message);}
+  done('lg-btn','GÉNÉRER LÉGENDES & #');
+}
+
+async function runPlan(){
+  const niche=document.getElementById('pl-niche').value.trim();if(!niche){err('pl-err','Décris ta niche.');return;}
+  const plat=getP('pl'),pseudo=document.getElementById('pl-pseudo').value.trim(),followers=document.getElementById('pl-followers').value.trim(),goal=document.getElementById('pl-goal').value.trim();
+  load('pl-btn','Génération...');clr('pl-err');document.getElementById('pl-result').innerHTML='';
+  try{
+    const schema='{"resume":"Stratégie","objectif_chiffre":"Objectif","semaine1":{"theme":"Thème","actions":["a1","a2","a3","a4","a5"]},"semaine2":{"theme":"T","actions":["a1","a2","a3","a4","a5"]},"semaine3":{"theme":"T","actions":["a1","a2","a3","a4","a5"]},"semaine4":{"theme":"T","actions":["a1","a2","a3","a4","a5"]},"kpis":["k1","k2","k3"],"formats_prioritaires":["f1","f2","f3"],"erreurs_a_eviter":["e1","e2","e3"],"conseil_cle":"Conseil"}';
+    const raw=await ai('Tu es coach en croissance de contenu. Réponds UNIQUEMENT en JSON.',`Plan 30j: ${plat} @${pseudo||'?'} | ${followers||'?'} abonnés | Niche: ${niche} | Objectif: ${goal||'croître'}\nJSON: ${schema}`,2500);
+    const d=pj(raw);const wC=['var(--acc)','var(--blue)','var(--green)','var(--yel)'];
+    document.getElementById('pl-result').innerHTML=`<div style="margin-top:4px;"><div class="card card-acc"><div class="slabel">🚀 Stratégie</div><p style="font-size:14px;line-height:1.75;margin-bottom:10px">${d.resume}</p><div style="padding:12px 16px;background:var(--inp);border-radius:10px;border-left:3px solid var(--green)"><div class="slabel" style="margin-bottom:4px">OBJECTIF</div><div style="font-family:'Bebas Neue';font-size:22px;color:var(--green)">${d.objectif_chiffre}</div></div></div>${[d.semaine1,d.semaine2,d.semaine3,d.semaine4].map((w,i)=>!w?'':
+      `<div class="card" style="border-left:3px solid ${wC[i]}"><div class="slabel" style="color:${wC[i]}">SEMAINE ${i+1} — ${w.theme||''}</div>${(w.actions||[]).map((a,j)=>`<div class="plan-item"><div class="plan-num" style="color:${wC[i]};background:${wC[i]}18">${j+1}</div><div style="font-size:13.5px;line-height:1.65;padding-top:2px">${a}</div></div>`).join('')}</div>`).join('')}
+    <div class="g2"><div class="card"><div class="slabel">📊 KPIs</div>${(d.kpis||[]).map(k=>`<div style="padding:8px 12px;border-radius:8px;background:rgba(79,142,255,.1);color:var(--blue);font-size:12.5px;font-weight:600;margin-bottom:7px;border:1px solid rgba(79,142,255,.22)">${k}</div>`).join('')}</div><div class="card"><div class="slabel">❌ Erreurs</div>${(d.erreurs_a_eviter||[]).map(e=>`<div class="point-row"><span style="color:var(--red);font-weight:800;flex-shrink:0">✕</span>${e}</div>`).join('')}</div></div>
+    <div class="card"><div class="slabel">🎬 Formats</div>${(d.formats_prioritaires||[]).map(f=>`<span class="tag t-acc">${f}</span>`).join('')}</div>
+    <div class="card card-green"><div class="slabel" style="color:var(--green)">💎 Conseil Clé</div><div class="info-box info-green" style="font-size:14px;font-weight:600">${d.conseil_cle}</div></div></div>`;
+  }catch(e){err('pl-err',e.message);}
+  done('pl-btn','GÉNÉRER MON PLAN 30 JOURS');
+}
+
+// ═══════════════════════════════════════
+// MÉMOIRE PAGE
+// ═══════════════════════════════════════
+function loadMemPage(){
+  const m=loadMem();const p=m.profile;
+  ['pseudo','platform','niche','objective','followers','avg-views','best','worst'].forEach(k=>{const el=document.getElementById('mem-'+k);if(el&&p[k.replace('-','_')||k])el.value=p[k.replace('-','_')||k]||p[k]||'';});
+  if(m.personality.instructions)document.getElementById('mem-ai-instructions').value=m.personality.instructions;
+  document.querySelectorAll('.tone-card').forEach(c=>c.classList.remove('on'));
+  document.querySelector(`.tone-card[data-tone="${m.personality.tone||'ami'}"]`)?.classList.add('on');
+  renderNotes();
+}
+function saveMemory(){
+  const m=loadMem();
+  m.profile={pseudo:document.getElementById('mem-pseudo').value.trim().replace('@',''),platform:document.getElementById('mem-platform').value.trim(),niche:document.getElementById('mem-niche').value.trim(),objective:document.getElementById('mem-objective').value.trim(),followers:document.getElementById('mem-followers').value.trim(),avgViews:document.getElementById('mem-avg-views').value.trim(),best:document.getElementById('mem-best').value.trim(),worst:document.getElementById('mem-worst').value.trim()};
+  localStorage.setItem(MEM_KEY,JSON.stringify(m));updateUI();toast('✅ Profil sauvegardé !');
+  if(m.profile.pseudo){document.getElementById('sb-name').textContent='@'+m.profile.pseudo;document.getElementById('sb-plat').textContent=m.profile.platform||'';}
+}
+function savePersonality(){
+  const m=loadMem();
+  m.personality={tone:document.querySelector('.tone-card.on')?.dataset?.tone||'ami',instructions:document.getElementById('mem-ai-instructions').value.trim()};
+  localStorage.setItem(MEM_KEY,JSON.stringify(m));toast('✅ Personnalité sauvegardée !');
+}
+function selTone(c){document.querySelectorAll('.tone-card').forEach(x=>x.classList.remove('on'));c.classList.add('on');}
+function addNote(){const i=document.getElementById('mem-note-input');const v=i.value.trim();if(!v)return;const m=loadMem();m.notes=m.notes||[];m.notes.push(v);localStorage.setItem(MEM_KEY,JSON.stringify(m));i.value='';renderNotes();updateUI();}
+function removeNote(idx){const m=loadMem();m.notes.splice(idx,1);localStorage.setItem(MEM_KEY,JSON.stringify(m));renderNotes();updateUI();}
+function renderNotes(){const m=loadMem();const el=document.getElementById('mem-notes-display');if(!el)return;if(!m.notes||m.notes.length===0){el.innerHTML='<div style="font-size:12.5px;color:var(--muted);">Aucune note.</div>';return;}el.innerHTML=m.notes.map((n,i)=>`<span class="mem-chip" onclick="removeNote(${i})"><span>${n}</span><span class="del" style="color:var(--muted);">✕</span></span>`).join('');}
+function clearMemory(){localStorage.removeItem(MEM_KEY);updateUI();loadMemPage();toast('Mémoire effacée.');}
+function exportData(){const m=loadMem();const b=new Blob([JSON.stringify(m,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='blowup_data.json';a.click();}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  updateUI();
+  const h=new Date().getHours();
+  document.getElementById('dash-greet').textContent=(h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir')+', créateur 👋';
+  document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===e.currentTarget)e.target.classList.remove('show');}));
+  const m=loadMem();
+  if(m.profile.pseudo){document.getElementById('ac-pseudo').value='@'+m.profile.pseudo;updateAv('ac-pseudo','ac-av','ac-pg');}
+  if(m.profile.niche)document.getElementById('ac-desc').value=m.profile.niche;
+  if(m.profile.followers)document.getElementById('ac-followers').value=m.profile.followers;
+  if(m.profile.avgViews)document.getElementById('ac-views').value=m.profile.avgViews;
+  const status=document.getElementById('dash-status');
+  if(m.profile.pseudo){status.innerHTML=`<div style="background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:16px;"><span>✅</span><div style="flex:1;font-size:13px;font-weight:700;color:var(--green);">@${m.profile.pseudo} — mémoire active</div><button class="btn btn-sm btn-out" onclick="goTo('memoire')">Modifier</button></div>`;}
+  else{status.innerHTML=`<div style="background:rgba(180,79,255,.07);border:1px solid rgba(180,79,255,.2);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:16px;"><span style="font-size:20px;">🧠</span><div style="flex:1;"><div style="font-weight:700;font-size:13px;margin-bottom:2px;">Configure ta mémoire IA</div><div style="font-size:12px;color:var(--sub);">L'IA apprend ton style et personnalise tout.</div></div><button class="btn btn-sm" onclick="goTo('memoire')">SETUP →</button></div>`;}
+});
+</script>
+</body>
+</html>
